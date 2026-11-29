@@ -1,4 +1,5 @@
-﻿using System;
+﻿using RaciocinioAutomatico.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -16,8 +17,9 @@ namespace RaciocinioAutomatico
         }
 
         //Override escolha aleatoria, escolhe aleatoriamente entre os sucessores que tiverem maior valor que o atual
-        public override double[] EscolherSucessor(List<double[]> sucessores, Func<double[], double> avaliador, double valorEstadoAtual) // IComparer<double[]> comparador
+        public override double[] EscolherSucessor( Func<double[], double> avaliador, double valorEstadoAtual) // IComparer<double[]> comparador
         {
+            List<double[]> sucessores = problema.sucessores(estado);
             if (sucessores.Count == 0) //lista vasia
             {
                 return null;

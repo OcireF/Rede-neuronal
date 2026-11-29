@@ -1,10 +1,11 @@
-﻿using System;
+﻿using RaciocinioAutomatico.Ambients;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace RaciocinioAutomatico
+namespace RaciocinioAutomatico.Extras
 {
     public class FrenteDeOnda
     {

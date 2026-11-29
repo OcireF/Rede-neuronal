@@ -1,10 +1,11 @@
-﻿using System;
+﻿using RaciocinioAutomatico.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace RaciocinioAutomatico
+namespace RaciocinioAutomatico.Ambients
 {
     public class RotaCidades : IProblema
     {
@@ -13,13 +14,76 @@ namespace RaciocinioAutomatico
         private int numCidades;
         private Random r = new Random();
         public RotaCidades((int x, int y) size, int numCitys) 
-        { 
+        {
+            if (numCitys > size.x * size.y)
+                throw new ArgumentException("Há mais cidades do que posições disponíveis no mapa");
+
             this.size = size;
             numCidades = numCitys;
+
+            HashSet<(int x, int y)> usadas = new HashSet<(int x, int y)>();
+
             for (int i = 0; i < numCitys ;i++) //init cidades
             {
-                cidades.Add(i, (r.Next(0, size.x), r.Next(0, size.y)));
+                (int x, int y) cidade = (r.Next(0, size.x), r.Next(0, size.y));
+                if (usadas.Contains(cidade)) //se já existir tenta mudar o x e y para ser valida
+                {
+                    cidade = EncontrarCidadeValida(usadas, cidade);
+                }
+
+                cidades.Add(i, (cidade.x, cidade.y));
+                usadas.Add(cidade); //cidade ja usada
             }
+        }
+
+        public (int x ,int y) EncontrarCidadeValida(HashSet<(int x, int y)> usadas, (int x, int y) cidade)
+        {
+            //loop para a frente
+            /*for (int x = cidade.x; x < size.x; x++)
+            {
+                for (int y = cidade.y; y < size.y; y++)
+                {
+                    if (!usadas.Contains((x,y)))
+                    {
+                        return (x, y);
+                    }
+                }
+            }
+            //loop para traz
+            for (int x = cidade.x; x > 0; x--)
+            {
+                for (int y = cidade.y; y > 0; y--)
+                {
+                    if (!usadas.Contains((x, y)))
+                    {
+                        return (x, y);
+                    }
+                }
+            }*/
+            int maxIndex = size.x * size.y;
+            int cidadeIndex = cidade.x * size.y + cidade.y; // tranforma o double index uma linha
+            
+            //procura a frente
+            for (int i = cidadeIndex + 1; i < maxIndex; i++)
+            {
+                (int x, int y) newCidade = (i / size.y, i % size.y);
+                if (!usadas.Contains(newCidade))
+                {
+                    return newCidade;
+                }
+            }
+
+            //procura para traz
+            for (int i = cidadeIndex - 1; i >= 0; i--)
+            {
+                (int x, int y) newCidade = (i / size.y, i % size.y);
+                if (!usadas.Contains(newCidade))
+                {
+                    return newCidade;
+                }
+            }
+
+            throw new InvalidOperationException("Não existem cidades livres");//não existe casa possivel fica em cima mesmo
         }
 
         public Func<double[], double> avaliar()
@@ -104,6 +168,24 @@ namespace RaciocinioAutomatico
             }
 
             return sucessores;
+        }
+        public double[] randomSucessor(double[] estado)
+        {
+            int cidade1 = r.Next(0, numCidades); //get randomCidade
+            int cidade2 = r.Next(0, numCidades);
+
+            if(cidade1 == cidade2) //se forem a mesma cidade dá +1 na cidade2
+            {
+                cidade2 = (cidade2 + 1) % numCidades;
+            }
+
+            var novoEstado = (double[])estado.Clone();
+            //swap cidades
+            double temp = novoEstado[cidade1];
+            novoEstado[cidade1] = novoEstado[cidade2];
+            novoEstado[cidade2] = temp;
+
+            return novoEstado;
         }
 
         public Dictionary<int, (int x, int y)> getCidades()

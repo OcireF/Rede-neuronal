@@ -1,10 +1,11 @@
-﻿using System;
+﻿using RaciocinioAutomatico.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace RaciocinioAutomatico
+namespace RaciocinioAutomatico.Ambients
 {
     public class Damas : IProblema
     {
@@ -99,6 +100,27 @@ namespace RaciocinioAutomatico
 
             }
             return sucessores;
+        }
+
+        public double[] randomSucessor(double[] estado)
+        {
+            int rainha = r.Next(0, estado.Length);//random rainha
+            int move = r.Next(0, size.y); //movimento random da rainha
+            if(move == estado[rainha]) //se for a mesma posicao atual da rainha
+            {
+                if(move == size.y - 1)
+                {
+                    move--;
+                }
+                else
+                {
+                    move++;
+                }
+            }
+
+            double[] sucessor = (double[])estado.Clone(); //clono o estado atual
+            sucessor[rainha] = move;            //atualiso o movimento possivel da rainha
+            return sucessor;
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using RaciocinioAutomatico.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -10,24 +11,31 @@ namespace RaciocinioAutomatico
     {
         private double[] estadoAtual;
         private double valorEstadoAtual;
+        private double[] melhorEstado;
+        private double valor_melhor_estado = double.MinValue;
         private bool completed = false;
         private IProblema problema;
         private double valorAlvo;
         private double temperaturaInicial;
+        private double temperaturaCongelamento;
         private double temperaturaAtual;
         private Func<double, double> Arrefecedor;
         private Random r = new Random();
         public int passos = 0;
 
-        public SimulatedAnnealing(IProblema problema, double valorAlvo, double temperaturaInicial, Func<double, double> Arrefecedor) 
+        public SimulatedAnnealing(IProblema problema, double valorAlvo, double temperaturaInicial, double temperaturaCongelamento, Func<double, double> Arrefecedor) 
         {
             this.problema = problema;
             this.valorAlvo = valorAlvo;
             this.temperaturaInicial = temperaturaInicial;
+            this.temperaturaCongelamento = temperaturaCongelamento;
             this.Arrefecedor = Arrefecedor;
 
             estadoAtual = problema.estado_inicial();        // estado inicial
             valorEstadoAtual = problema.avaliar(estadoAtual); // valor do estado
+            melhorEstado = (double[])estadoAtual.Clone();   // <- repor
+            valor_melhor_estado = valorEstadoAtual;         // <- repor
+
             temperaturaAtual = temperaturaInicial;          //temperatura inicial
         }
 
@@ -41,16 +49,23 @@ namespace RaciocinioAutomatico
 
             temperaturaAtual = Arrefecedor.Invoke(temperaturaAtual); //arrefe a temperatura atual
 
-            if(temperaturaAtual <= 1) //congelou
+            if(temperaturaAtual <= temperaturaCongelamento) //congelou
             {
                 completed = true;
                 PrintResults();
                 return;
             }
 
-            List<double[]> sucessores = problema.sucessores(estadoAtual); //sucessores = problema.sucessores(estado)
-            double[] sucessor = RandomChoice(sucessores);                 //sucessor escolhido randomicamente
-            double valorSucessor = problema.avaliar(sucessor);            //valor do sucessor
+            //List<double[]> sucessores = problema.sucessores(estadoAtual); //sucessores = problema.sucessores(estado)
+            //double[] sucessor = RandomChoice(sucessores);                 
+            double[] sucessor = problema.randomSucessor(estadoAtual);   //sucessor escolhido randomicamente
+            double valorSucessor = problema.avaliar(sucessor);          //valor do sucessor
+
+            if (valorSucessor > valor_melhor_estado) //guarda o estado melhor encontrado
+            {
+                melhorEstado = (double[]) sucessor.Clone();
+                valor_melhor_estado = valorSucessor;
+            }
 
             if (valorSucessor >= valorAlvo) //encontrou o valorAlvo
             {
@@ -70,23 +85,39 @@ namespace RaciocinioAutomatico
                 valorEstadoAtual = valorSucessor;
             }
         }
-
-        public double[] RandomChoice(List<double[]> sucessores)
+        public void FaserTudo()
         {
-            return sucessores[r.Next(0, sucessores.Count)];
+            while(!completed) //faz passos
+            {
+                FaserPasso();
+            }
+            return;
         }
 
         public double[] GetEstado()
         {
-            return estadoAtual;
+            if (completed) //caso completou retorna o melhor estado encontrado
+            {
+                return melhorEstado;
+            }
+            else 
+            {
+                return estadoAtual;
+            }
+        }
+        public double GetMelhorValor()
+        {
+            return valor_melhor_estado;
         }
 
         public void Restart()
         {
             temperaturaAtual = temperaturaInicial;
             completed = false;
-            estadoAtual = problema.estado_inicial();     // estado inicial
+            estadoAtual = problema.estado_inicial();        // estado inicial
             valorEstadoAtual = problema.avaliar(estadoAtual); // valor do estado
+            melhorEstado = (double[])estadoAtual.Clone();   // <- repor 
+            valor_melhor_estado = valorEstadoAtual;         // <- repor
             passos = 0;
         }
 
@@ -96,8 +127,8 @@ namespace RaciocinioAutomatico
                 "\nAlgoritmo : Simulated Annealing" + 
                 "\n Passos feitos = " + passos + 
                 "\n Temperatura = " + temperaturaAtual +
-                "\n Valor do estado = " + valorEstadoAtual+
-                "\n Estado = [" + string.Join(", ", estadoAtual) + "]");
+                "\n Valor do melhor estado = " + valor_melhor_estado+
+                "\n Melhor Estado = [" + string.Join(", ", melhorEstado) + "]");
         }
     }
 }

@@ -1,4 +1,6 @@
-﻿namespace RaciocinioAutomatico
+﻿using RaciocinioAutomatico.Interfaces;
+
+namespace RaciocinioAutomatico
 {
     public class HillClimbing : IAlgoritmoHill
     {
@@ -55,8 +57,8 @@
                 return;
             }
 
-            List<double[]> sucessores = problema.sucessores(estado);    //vé tudo a volta
-            double[] novoEstado = EscolherSucessor(sucessores, problema.avaliar(),valorEstado);  //vé o maior valor e escolhe o estado seguinte
+            //List<double[]> sucessores = problema.sucessores(estado);    
+            double[] novoEstado = EscolherSucessor(problema.avaliar(),valorEstado);  //vé o maior valor e escolhe o estado seguinte
             double valorNovoEstado = problema.avaliar(novoEstado); //valor deste novo estado
 
             if (novoEstado == null || valorNovoEstado <= valorEstado) //região plana/maximo local ou não existem mais estados
@@ -74,11 +76,19 @@
                 return;
             }
         }
+        public void FaserTudo()
+        {
+            while (!completed) //faz passos
+            {
+                FaserPasso();
+            }
+        }
 
         //Max Fuction, retorna o maior valor dos Sucessores
-        public virtual double[] EscolherSucessor(List<double[]> sucessores, Func<double[], double> avaliador, double valorEstadoAtual) // IComparer<double[]> comparador
+        public virtual double[] EscolherSucessor( Func<double[], double> avaliador, double valorEstadoAtual) // IComparer<double[]> comparador
         {
-            if(sucessores.Count == 0) //lista vasia
+            List<double[]> sucessores = problema.sucessores(estado); //vé tudo a volta
+            if (sucessores.Count == 0) //lista vasia
             {
                 return null;
             }
@@ -127,5 +137,7 @@
                 "\n Estado = [" + string.Join(", ", estado) + "]"
                 );
         }
+
+
     }
 }

@@ -4,11 +4,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace RaciocinioAutomatico
+namespace RaciocinioAutomatico.Interfaces
 {
     public interface IAlgoritmoHill
     {
         public void FaserPasso(); //fazer um passo
+        public void FaserTudo(); //faz os passos todos de uma vez
         public double[] GetEstado(); //get estado atual
         public void Restart(); //restart algorimo
         public void PrintResults();

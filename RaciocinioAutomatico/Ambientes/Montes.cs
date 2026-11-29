@@ -1,10 +1,12 @@
-﻿using System;
+﻿using RaciocinioAutomatico.Extras;
+using RaciocinioAutomatico.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace RaciocinioAutomatico
+namespace RaciocinioAutomatico.Ambients
 {
     public class Montes : IProblema
     {
@@ -83,6 +85,57 @@ namespace RaciocinioAutomatico
                 }
             }
             return sucessores;
+        }
+        public double[] randomSucessor(double[] estado)
+        {
+            int x = (int)estado[0];
+            int y = (int)estado[1];
+
+            int dir = r.Next(0,4);
+
+            for (int i = 0; i < 4; i++) //este loop é para caso 1 sucessor não for possivel tenta o proximo
+            {
+                switch (dir + i) 
+                {
+                    case 0:
+                        if (x - 1 >= 0) //left
+                        {
+                            if (mapa[x - 1][y] != 1)
+                            {
+                                return new double[] { x - 1, y };
+                            }
+                        }
+                        break;
+                    case 1:
+                        if (y - 1 >= 0) //up
+                        {
+                            if (mapa[x][y - 1] != 1)
+                            {
+                                return new double[] { x, y - 1 };
+                            }
+                        }
+                        break;
+                    case 2:
+                        if (x + 1 < mapa.Length) //right
+                        {
+                            if (mapa[x + 1][y] != 1)
+                            {
+                                return new double[] { x + 1, y };
+                            }
+                        }
+                        break;
+                    case 3:
+                        if (y + 1 < mapa[x].Length) //down
+                        {
+                            if (mapa[x][y + 1] != 1)
+                            {
+                                return new double[] { x, y + 1 };
+                            }
+                        }
+                        break;
+                }
+            }
+            return null; // null caso não encontrou uma jogada valida
         }
 
         public double GetData(int x, int y)

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using RaciocinioAutomatico.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -74,10 +75,22 @@ namespace RaciocinioAutomatico
                 }
             }
         }
+        public void FaserTudo()
+        {
+            while(!(foundBest || loop >= max_reinicios)) //faz passos
+            {
+                FaserPasso();
+            }
+            return;
+        }
 
         public double[] GetMelhorEstado()
         {
             return melhorEstado;
+        }
+        public double GetMelhorValor()
+        {
+            return valor_melhor_estado;
         }
 
         public double[] GetEstado()

@@ -1,4 +1,7 @@
 ﻿using RaciocinioAutomatico;
+using RaciocinioAutomatico.Ambients;
+using RaciocinioAutomatico.Extras;
+using RaciocinioAutomatico.Interfaces;
 using Raylib_cs;
 using System.Numerics;
 using System.Runtime.ConstrainedExecution;
@@ -15,58 +18,64 @@ class Program
     //texturas
     static Texture2D tileset;// = Raylib.LoadTexture("Assets/Floor_TileSet.png");
     static Texture2D npcs;// = Raylib.LoadTexture("Assets/NPC.png");
-
+    static Texture2D numbers;// = Raylib.LoadTexture("Assets/Numbers.png");
 
     static void Main(string[] args)
     {
         int test = 0;
-        //while (test != 99)
+        while (test != 99)
         {
             test = 0;
 
             Console.WriteLine(
-                "Para os montes:\n" +
-                "Vermelho = hillClimbler normal\n" +
-                "Azul = hillClimbler estocastico\n" +
-                "Roxo = hillClimbler estocastico com um unico sucessor\n" +
-                "Verde = hillClimbler com reinício aleatório\n" +
-                "Star = Simulated Annealing\n" +
-
                 "\nTextes Parte 3.1\n" +
                 "(1) - Big hill  ( 25x25 ) hillClimblers + Simulated Annealing\n" +
                 "(2) - Maximos Locais ( 50x50 ) hillClimblers + Simulated Annealing\n" +
                 "(3) - Damas ( 8x8 )  hillClimbler com reinício aleatório\n" +
 
                 "\nTextes Parte 3.2\n" +
-                "(4) - zonas Planas (150x50) hillClimblers + Simulated Annealing\n" +
-                "(5) - Rota cidades (40x20) (15 cidades) hillClimbler com reinício aleatório\n" +
-                "(6) - Rota cidades (40x20) (15 cidades) Simulated Annealing\n" +
+                "(4) - zonas Planas ( 150x50 ) hillClimblers + Simulated Annealing\n" +
+                "(5) - Rota cidades ( 40x20 ) (15 cidades) hillClimbler com reinício aleatório (green) vs Simulated Annealing (orage)\n" +
+                "(6) - Tabelas comparar resultados (40x20) (15 cidades) hillClimbler com reinício aleatório vs Simulated Annealing\n" +
 
                 "\nBotões:\n" +
-                "N - recomeçar os algoritmos\n"
+                " N - recomeçar os algoritmos\n" +
+                " UP - speed up\n" +
+                " DOWN - speed down\n" +
+
+                "\nPara os montes:\n" +
+                " Vermelho = hillClimbler normal\n" +
+                " Azul = hillClimbler estocastico\n" +
+                " Roxo = hillClimbler estocastico com um unico sucessor\n" +
+                " Verde = hillClimbler com reinício aleatório\n" +
+                " Star = Simulated Annealing\n"
                 );
             Console.Write("Choice: ");
             test = Convert.ToInt32(Console.ReadLine());
-            SetupWindow();
             switch (test)
             {
                 case 1:
+                    SetupWindow();
                     smallHill((25, 25));
                     break;
                 case 2:
+                    SetupWindow();
                     maximosLocais((50, 50));
                     break;
                 case 3:
+                    SetupWindow();
                     DamasConflitos((8,8));
                     break;
                 case 4:
+                    SetupWindow();
                     zonasPlanas((100, 50));
                     break;
                 case 5:
+                    SetupWindow();
                     Cidades((40, 20), 15);
                     break;
                 case 6:
-                    CidadesFerver((40, 20), 15);
+                    TesteTabelasCidades((40, 20), 15, 20);
                     break;
 
             }
@@ -82,6 +91,7 @@ class Program
         //init tileset
         tileset = Raylib.LoadTexture(AppContext.BaseDirectory + "Assets/Floor_TileSet.png");
         npcs = Raylib.LoadTexture(AppContext.BaseDirectory + "Assets/NPC.png");
+        numbers = Raylib.LoadTexture(AppContext.BaseDirectory + "Assets/Numbers.png");
         Raylib.SetTextureFilter(tileset, TextureFilter.Point); // para a pixel art nao ficar borrada
     }
     static void ResizeWindow((int x, int y) size)
@@ -197,36 +207,50 @@ class Program
         DrawHills(size, monte, algoritmos); //desenhar a simulação
     }
 
-    static void Cidades((int x, int y) size, int numCidades)
-    {
-        RotaCidades cidades = new RotaCidades(size, numCidades);
-        //SimulatedAnnealing annealing = new SimulatedAnnealing(cidades, valorAlvo, 100, (t) => t * 0.999);
-        HillClimbingReinicioAleatorio hillClimmer4 = new HillClimbingReinicioAleatorio(0, 20, new HillClimbing(cidades), cidades);
-
-        DrawCidades(size, cidades, hillClimmer4);
-    }
-
-    static void CidadesFerver((int x, int y) size, int numCidades)
-    {
-        RotaCidades cidades = new RotaCidades(size, numCidades);
-        SimulatedAnnealing annealing = new SimulatedAnnealing(cidades, 0, 80, (t) => t * 0.999);
-        //HillClimbingReinicioAleatorio hillClimmer4 = new HillClimbingReinicioAleatorio(0, 20, new HillClimbing(cidades), cidades);
-
-        //aumentar o speed do calculo
-        timerIndex = 0;     //max speed
-        frameSkiper = 10;    //skip 5 frames para acelarar o visual
-
-        DrawCidades(size, cidades, annealing);
-    }
-
     static void DamasConflitos((int x, int y) size)
     {
-        Damas damas = new Damas(size.x,size.y);
+        Damas damas = new Damas(size.x, size.y);
         int objetivo = 0; //numero de conflitos que queremos atingir
         int numeroReinicios = 30; //numero de reinicios aleatorios que queremos fazer
         IAlgoritmoHill hillclimbmer = new HillClimbingReinicioAleatorio(objetivo, numeroReinicios, new HillClimbing(damas), damas);
 
         DrawDamas(size, damas, hillclimbmer); //desenhar a simulação
+    }
+
+    static void Cidades((int x, int y) size, int numCidades)
+    {
+        RotaCidades cidades = new RotaCidades(size, numCidades);
+        SimulatedAnnealing annealing = new SimulatedAnnealing(cidades, 0, 80, 0.1, (t) => t * 0.9999);
+        HillClimbingReinicioAleatorio hillClimmer4 = new HillClimbingReinicioAleatorio(0, 20, new HillClimbing(cidades), cidades);
+        IAlgoritmoHill[] algoritmos = { hillClimmer4 , annealing };
+        Color[] cores = {Color.Green, Color.Orange };
+
+        //aumentar o speed do calculo
+        timerIndex = 0;     //max speed
+        frameSkiper = 10;    //skip 10 frames para acelarar o visual
+
+        DrawCidades(size, cidades, algoritmos, cores);
+    }
+
+    static void TesteTabelasCidades((int x, int y) size, int numCidades, int numTestes)
+    {
+        RotaCidades cidades = new RotaCidades(size, numCidades);
+        double[] notasHCRA = new double[numTestes];
+        double[] notasAnnealing = new double[numTestes];
+
+        for (int i = 0; i < numTestes; i++)
+        {
+            HillClimbingReinicioAleatorio hillClimmerRA = new HillClimbingReinicioAleatorio(0, 20, new HillClimbing(cidades), cidades);
+            hillClimmerRA.FaserTudo();
+            notasHCRA[i] = -hillClimmerRA.GetMelhorValor();
+
+            SimulatedAnnealing annealing = new SimulatedAnnealing(cidades, 0, 80, 0.01, (t) => t * 0.9999);
+            annealing.FaserTudo();
+            notasAnnealing[i] = -annealing.GetMelhorValor();
+        }
+        Console.WriteLine("\ndistancia media HillClimbing Reinicio Aleatorio = " + (notasHCRA.Sum() / numTestes));
+        Console.WriteLine("distancia media Simulated Annealing = " + (notasAnnealing.Sum() / numTestes));
+
     }
 
     static IAlgoritmoHill[] GetHillClibers(IProblema problema, double valorAlvo)
@@ -235,7 +259,7 @@ class Program
         HillClimbingEstocastico hillClimmer2 = new HillClimbingEstocastico(problema);
         HillClimbingEstocasticoUnicoSucessor hillClimmer3 = new HillClimbingEstocasticoUnicoSucessor(problema);
         HillClimbingReinicioAleatorio hillClimmer4 = new HillClimbingReinicioAleatorio(valorAlvo, 20, new HillClimbing(problema), problema);
-        SimulatedAnnealing annealing = new SimulatedAnnealing(problema, valorAlvo, 100, (t) => t * 0.999);
+        SimulatedAnnealing annealing = new SimulatedAnnealing(problema, valorAlvo, 100, 1, (t) => t * 0.999);
         var hillClimmers = new IAlgoritmoHill[] { hillClimmer1, hillClimmer2, hillClimmer3 , hillClimmer4 , annealing };
 
         return hillClimmers;
@@ -312,6 +336,7 @@ class Program
                 updateSpeed(-1);
             }
         }
+        Raylib.CloseWindow();
     }
 
     static void DrawDamas((int x, int y) size, Damas damas, IAlgoritmoHill hillClimmer)
@@ -372,9 +397,10 @@ class Program
                 updateSpeed(-1);
             }
         }
+        Raylib.CloseWindow();
     }
 
-    static void DrawCidades((int x, int y) size, RotaCidades rotaCidades, IAlgoritmoHill hillClimmer)
+    static void DrawCidades((int x, int y) size, RotaCidades rotaCidades, IAlgoritmoHill[] hillClimmers, Color[] rotasCores)
     {
         ResizeWindow(size);
 
@@ -388,7 +414,13 @@ class Program
             if (acumulador >= timer[timerIndex]) //para controlar a velocidade de update do player nos estados
             {
                 acumulador -= timer[timerIndex];
-                hillClimmer.FaserPasso();
+                for (int i = 0; i < frameSkiper; i++)
+                {
+                    foreach (IAlgoritmoHill hillClimmer in hillClimmers)
+                    {
+                        hillClimmer.FaserPasso();
+                    }
+                }
             }
 
 
@@ -410,35 +442,38 @@ class Program
 
 
 
-            //draw ROTAS 
-            double[] rotas = hillClimmer.GetEstado();
-            for (int i = 0; i < rotas.Length - 1; i++)
-            {
-                double cidade1 = rotas[i];
-                double cidade2 = rotas[i + 1];
-                (int x, int y) c1 = cidades[(int)cidade1];
-                (int x, int y) c2 = cidades[(int)cidade2];
+            //draw ROTAS
+            for (int r = 0; r < hillClimmers.Length; r++) {
+                double[] rotas = hillClimmers[r].GetEstado();
+                for (int i = 0; i < rotas.Length - 1; i++)
+                {
+                    double cidade1 = rotas[i];
+                    double cidade2 = rotas[i + 1];
+                    (int x, int y) c1 = cidades[(int)cidade1];
+                    (int x, int y) c2 = cidades[(int)cidade2];
+
+                    Raylib.DrawLineEx(
+                        new Vector2((c1.x * blockSize + 8) * zoom, (c1.y * blockSize + 8) * zoom),
+                        new Vector2((c2.x * blockSize + 8) * zoom, (c2.y * blockSize + 8) * zoom),
+                        5f,
+                        rotasCores[r]
+                        );
+                }
+                //ultimo ligado com o primeiro
+                double ultimacidade = rotas[rotas.Length - 1];
+                double primeiracidade = rotas[0];
+                (int x, int y) cu1 = cidades[(int)ultimacidade];
+                (int x, int y) cp2 = cidades[(int)primeiracidade];
 
                 Raylib.DrawLineEx(
-                    new Vector2((c1.x * blockSize + 8) * zoom, (c1.y * blockSize + 8) * zoom),
-                    new Vector2((c2.x * blockSize + 8) * zoom, (c2.y * blockSize + 8) * zoom),
+                    new Vector2((cu1.x * blockSize + 8) * zoom, (cu1.y * blockSize + 8) * zoom),
+                    new Vector2((cp2.x * blockSize + 8) * zoom, (cp2.y * blockSize + 8) * zoom),
                     5f,
-                    Color.Orange
-                    );
+                    rotasCores[r]
+                );
             }
 
-            //ultimo ligado com o primeiro
-            double ultimacidade = rotas[rotas.Length-1];
-            double primeiracidade = rotas[0];
-            (int x, int y) cu1 = cidades[(int)ultimacidade];
-            (int x, int y) cp2 = cidades[(int)primeiracidade];
 
-            Raylib.DrawLineEx(
-                new Vector2((cu1.x * blockSize + 8) * zoom, (cu1.y * blockSize + 8) * zoom),
-                new Vector2((cp2.x * blockSize + 8) * zoom, (cp2.y * blockSize + 8) * zoom),
-                5f,
-                Color.Orange
-                );
 
             //draw citys
             foreach (int c in keysCidades)
@@ -447,6 +482,20 @@ class Program
                 Rectangle citySprite = new Rectangle(32, 0, blockSize, blockSize);
                 Rectangle cityDestino = new Rectangle(cidade.x * blockSize * zoom, cidade.y * blockSize * zoom, blockSize * zoom, blockSize * zoom);
                 Raylib.DrawTexturePro(npcs, citySprite, cityDestino, Vector2.Zero, 0f, Color.White);
+
+                int fulldigit = c % 100; //captura ate o 99 (2 digits) 
+
+                //digit 1
+                int digit1 = fulldigit / 10; //catura o digito das desenas
+                Rectangle numberdigit1 = new Rectangle(digit1 * blockSize, 0, blockSize / 2, blockSize);
+                Rectangle numberdigit1Destino = new Rectangle(cidade.x * blockSize * zoom, cidade.y * blockSize * zoom, ( blockSize / 2) * zoom, blockSize * zoom);
+                Raylib.DrawTexturePro(numbers, numberdigit1, numberdigit1Destino, Vector2.Zero, 0f, Color.White);
+
+                //digit 2
+                int digit2 = fulldigit - (digit1*10); //catura o 2 digito
+                Rectangle numberdigit2 = new Rectangle(digit2 * blockSize, 0, blockSize / 2, blockSize);
+                Rectangle numberdigit2Destino = new Rectangle((cidade.x * blockSize + 7) * zoom, cidade.y * blockSize * zoom, (blockSize / 2) * zoom, blockSize * zoom);
+                Raylib.DrawTexturePro(numbers, numberdigit2, numberdigit2Destino, Vector2.Zero, 0f, Color.White);
             }
 
 
@@ -457,7 +506,10 @@ class Program
             {
                 Console.WriteLine("\nReset");
                 rotaCidades.NewCitys(); //novas cidades
-                hillClimmer.Restart();
+                foreach (IAlgoritmoHill hillClimmer in hillClimmers) 
+                {
+                    hillClimmer.Restart();
+                }
             }
             else if (Raylib.IsKeyPressed(KeyboardKey.Up))
             {
@@ -468,6 +520,7 @@ class Program
                 updateSpeed(-1);
             }
         }
+        Raylib.CloseWindow();
     }
 
     //função para ajudar a criar o gradiente de verde->amarelo->vermelho, feita com ajuda da AI

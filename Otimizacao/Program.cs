@@ -36,7 +36,7 @@ class Program
                 "\nTextes Parte 3.2\n" +
                 "(4) - zonas Planas ( 150x50 ) hillClimblers + Simulated Annealing\n" +
                 "(5) - Rota cidades ( 40x20 ) (15 cidades) hillClimbler com reinício aleatório (green) vs Simulated Annealing (orage)\n" +
-                "(6) - Tabelas comparar resultados (40x20) (15 cidades) hillClimbler com reinício aleatório vs Simulated Annealing\n" +
+                "(6) - Tabelas comparar resultados (100x100) (35 cidades) hillClimbler com reinício aleatório vs Simulated Annealing\n" +
 
                 "\nBotões:\n" +
                 " N - recomeçar os algoritmos\n" +
@@ -75,7 +75,7 @@ class Program
                     Cidades((40, 20), 15);
                     break;
                 case 6:
-                    TesteTabelasCidades((40, 20), 15, 20);
+                    TesteTabelasCidades((100, 100), 35, 20);
                     break;
 
             }
@@ -248,9 +248,17 @@ class Program
             annealing.FaserTudo();
             notasAnnealing[i] = -annealing.GetMelhorValor();
         }
-        Console.WriteLine("\ndistancia media HillClimbing Reinicio Aleatorio = " + (notasHCRA.Sum() / numTestes));
-        Console.WriteLine("distancia media Simulated Annealing = " + (notasAnnealing.Sum() / numTestes));
-
+        Console.WriteLine();
+        Console.WriteLine(
+            "HillClimbing Reinicio Aleatorio\n" +
+            " distancia minima = " + notasHCRA.Min() + "\n" +
+            " distancia media = " + (notasHCRA.Sum() / numTestes) + "\n"
+            );
+        Console.WriteLine(
+            "Simulated Annealing\n" +
+            " distancia minima = " + notasAnnealing.Min() + "\n" +
+            " distancia media = " + (notasAnnealing.Sum() / numTestes) + "\n"
+            );
     }
 
     static IAlgoritmoHill[] GetHillClibers(IProblema problema, double valorAlvo)

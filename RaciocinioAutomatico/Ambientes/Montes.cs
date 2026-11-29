@@ -95,7 +95,7 @@ namespace RaciocinioAutomatico.Ambients
 
             for (int i = 0; i < 4; i++) //este loop é para caso 1 sucessor não for possivel tenta o proximo
             {
-                switch (dir + i) 
+                switch ((dir + i) % 4) //(dir + i) % 4
                 {
                     case 0:
                         if (x - 1 >= 0) //left

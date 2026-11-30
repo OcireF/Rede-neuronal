@@ -77,7 +77,6 @@ class Program
                 case 6:
                     TesteTabelasCidades((100, 100), 35, 20);
                     break;
-
             }
         }
     }

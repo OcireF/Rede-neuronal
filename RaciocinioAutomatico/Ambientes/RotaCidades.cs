@@ -134,7 +134,7 @@ namespace RaciocinioAutomatico.Ambients
 
         public List<double[]> sucessores(double[] estado)
         {
-            List<double[]> sucessores = new List<double[]>();
+
             /*for(int i = 0; i < estado.Length - 1; i++)
             {
                 var novoEstado = (double[])estado.Clone();
@@ -154,6 +154,7 @@ namespace RaciocinioAutomatico.Ambients
             sucessores.Add(ultimaTroca);*/
 
             //verifica todas as combinações de cidades para trocar
+            List<double[]> sucessores = new List<double[]>();
             for (int i = 0; i < estado.Length - 1; i++)
             {
                 for (int j = i + 1; j < estado.Length - 1; j++) 

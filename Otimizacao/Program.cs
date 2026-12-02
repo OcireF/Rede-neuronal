@@ -87,7 +87,7 @@ class Program
                     break;
                 case 7:
                     SetupWindow();
-                    Bus(5, 3);
+                    Bus(5, 2);
                     break;
                 case 8:
                     TesteTabelasBus(5, 4, 20);
@@ -107,7 +107,7 @@ class Program
         npcs = Raylib.LoadTexture(AppContext.BaseDirectory + "Assets/NPC.png");
         numbers = Raylib.LoadTexture(AppContext.BaseDirectory + "Assets/Numbers.png");
         abc = Raylib.LoadTexture(AppContext.BaseDirectory + "Assets/abc.png");
-        busTileset = Raylib.LoadTexture(AppContext.BaseDirectory + "Assets/tileset bus.png");
+        busTileset = Raylib.LoadTexture(AppContext.BaseDirectory + "Assets/Bus_Tileset.png");
 
         Raylib.SetTextureFilter(tileset, TextureFilter.Point); // para a pixel art nao ficar borrada
     }
@@ -255,8 +255,9 @@ class Program
         HillClimbingReinicioAleatorio hillClimmer4 = new HillClimbingReinicioAleatorio(0, 20, new HillClimbing(bus), bus);
         IAlgoritmoHill[] algoritmos = { hillClimmer4 };
         //aumentar o speed do calculo
-        timerIndex = 0;     //max speed
-        frameSkiper = 10;    //skip 10 frames para acelarar o visual
+        //timerIndex = 0;     //max speed
+        //timerIndex = 0;     //max speed
+        //frameSkiper = 10;    //skip 10 frames para acelarar o visual
 
         DrawBus(numFilas, numLateral, bus, algoritmos); //int numFilas, int numLateral, Bus bus, IAlgoritmoHill[] hillClimmers
     }
@@ -587,7 +588,7 @@ class Program
         (int x, int y) size = (numFilas + 2, numLateral * 2 + 3);
         ResizeWindow(size);
 
-        int[] pessoas = Enumerable.Range(0, bus.numpessoas).ToArray();
+        var pessoas = bus.pessoas;
 
         (int x, int y)[][] art = SetUpBusMap(size, numFilas, numLateral);
 
@@ -624,11 +625,11 @@ class Program
                     Raylib.DrawTexturePro(busTileset, tile, destino, Vector2.Zero, 0f, Color.White);
                 }
             }
-
+            var estado = hillClimmers[0].GetEstado();
             //draw pessoas
-            foreach (int p in pessoas)
+            foreach (int idPessoa in estado)
             {
-                Pessoa pessoa = bus.pessoas[p]; //pegar a pessoa
+                Pessoa pessoa = bus.pessoas[idPessoa]; //pegar a pessoa
                 Rectangle pessoaSprite = new Rectangle(32, 0, blockSize, blockSize);
                 Rectangle pessoaDestino = new Rectangle(pessoa.id * blockSize * zoom, pessoa.id * blockSize * zoom, blockSize * zoom, blockSize * zoom);
                 Raylib.DrawTexturePro(npcs, pessoaSprite, pessoaDestino, Vector2.Zero, 0f, Color.White);
@@ -670,6 +671,48 @@ class Program
         {
             art[i] = new (int x, int y)[size.y];
         }
+
+        for(int x = 1; x < size.x-1; x++)
+        {
+            for (int y = 1; y < size.y - 1; y++)
+            {
+                art[x][y] = (1, 1);
+            }
+        }
+
+        for (int x = 2; x < size.x - 1; x++)
+        {
+            art[x][numLateral + 1] = (2, 2);
+        }
+
+
+        art[0][0] = (0, 0); //canto superior esquerdo
+        for(int y = 1; y < size.y-1; y++)//parede lateral esquerda
+        {
+            art[0][y] = (0, 1); 
+        }
+        art[0][size.y - 1] = (0, 4); //canto superior esquerdo
+
+        for(int x = 1; x < size.x-1; x++) //parede Superior
+        {
+            art[x][0] = (1, 0);   
+        }
+        art[size.x - 1][0] = (3, 0); //curva do vidro 1 cima
+        art[size.x - 1][1] = (3, 1); //curva do vidro 2 cima
+        art[size.x - 1][2] = (3, 2); //condutor
+
+        for (int y = 3; y < size.y - 2; y++)//parede direita
+        {
+            art[size.x - 1][y] = (4, 2);
+        }
+
+        for (int x = 1; x < size.x - 1; x++) //parede inferior
+        {
+            art[x][size.y -1] = (1, 4);
+        }
+        art[size.x - 1][size.y - 2] = (3, 3); //curva do vidro 1 cima
+        art[size.x - 1][size.y - 1] = (3, 4); //curva do vidro 2 cima
+
         return art;
     }
 

@@ -173,12 +173,12 @@ namespace RaciocinioAutomatico.Ambients
         public double[] randomSucessor(double[] estado)
         {
             int cidade1 = r.Next(0, numCidades); //get randomCidade
-            int cidade2 = r.Next(0, numCidades);
+            int cidade2 = (cidade1 + r.Next(1, numCidades)) % numCidades;
 
-            if(cidade1 == cidade2) //se forem a mesma cidade dá +1 na cidade2
+            /*if(cidade1 == cidade2) //se forem a mesma cidade dá +1 na cidade2
             {
                 cidade2 = (cidade2 + 1) % numCidades;
-            }
+            }*/
 
             var novoEstado = (double[])estado.Clone();
             //swap cidades

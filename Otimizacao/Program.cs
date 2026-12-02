@@ -254,10 +254,6 @@ class Program
         Bus bus = new Bus(numFilas, numLateral);
         HillClimbingReinicioAleatorio hillClimmer4 = new HillClimbingReinicioAleatorio(0, 20, new HillClimbing(bus), bus);
         IAlgoritmoHill[] algoritmos = { hillClimmer4 };
-        //aumentar o speed do calculo
-        //timerIndex = 0;     //max speed
-        //timerIndex = 0;     //max speed
-        //frameSkiper = 10;    //skip 10 frames para acelarar o visual
 
         DrawBus(numFilas, numLateral, bus, algoritmos); //int numFilas, int numLateral, Bus bus, IAlgoritmoHill[] hillClimmers
     }

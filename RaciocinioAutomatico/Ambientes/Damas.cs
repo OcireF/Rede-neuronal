@@ -105,8 +105,10 @@ namespace RaciocinioAutomatico.Ambients
         public double[] randomSucessor(double[] estado)
         {
             int rainha = r.Next(0, estado.Length);//random rainha
-            int move = r.Next(0, size.y); //movimento random da rainha
-            if(move == estado[rainha]) //se for a mesma posicao atual da rainha
+            int move = r.Next(1, size.y); //movimento random da rainha
+            move = ((int)estado[rainha] + move) % size.y;
+
+            /*if(move == estado[rainha]) //se for a mesma posicao atual da rainha
             {
                 if(move == size.y - 1)
                 {
@@ -116,7 +118,7 @@ namespace RaciocinioAutomatico.Ambients
                 {
                     move++;
                 }
-            }
+            }*/
 
             double[] sucessor = (double[])estado.Clone(); //clono o estado atual
             sucessor[rainha] = move;            //atualiso o movimento possivel da rainha

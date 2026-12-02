@@ -58,31 +58,19 @@ namespace RaciocinioAutomatico.Ambients
             List<double[]> sucessores = new List<double[]>();
             if (x - 1 >= 0) //left
             {
-                if (mapa[x - 1][y] != 1)
-                {
-                    sucessores.Add(new double[] { x - 1, y });
-                }
+                sucessores.Add(new double[] { x - 1, y });
             }
             if (y - 1 >= 0) //up
             {
-                if (mapa[x][y - 1] != 1)
-                {
-                    sucessores.Add(new double[] { x , y - 1});
-                }
+                sucessores.Add(new double[] { x , y - 1});
             }
             if (x + 1 < mapa.Length) //right
             {
-                if (mapa[x + 1][y] != 1)
-                {
-                    sucessores.Add(new double[] { x + 1, y });
-                }
+                sucessores.Add(new double[] { x + 1, y });
             }
             if (y + 1 < mapa[x].Length) //down
             {
-                if (mapa[x][y + 1] != 1)
-                {
-                    sucessores.Add(new double[] { x , y + 1});
-                }
+                sucessores.Add(new double[] { x , y + 1});
             }
             return sucessores;
         }
@@ -100,37 +88,26 @@ namespace RaciocinioAutomatico.Ambients
                     case 0:
                         if (x - 1 >= 0) //left
                         {
-                            if (mapa[x - 1][y] != 1)
-                            {
-                                return new double[] { x - 1, y };
-                            }
+                            return new double[] { x - 1, y };
                         }
                         break;
                     case 1:
                         if (y - 1 >= 0) //up
                         {
-                            if (mapa[x][y - 1] != 1)
-                            {
-                                return new double[] { x, y - 1 };
-                            }
+                            return new double[] { x, y - 1 };
                         }
                         break;
                     case 2:
                         if (x + 1 < mapa.Length) //right
                         {
-                            if (mapa[x + 1][y] != 1)
-                            {
-                                return new double[] { x + 1, y };
-                            }
+
+                            return new double[] { x + 1, y };
                         }
                         break;
                     case 3:
                         if (y + 1 < mapa[x].Length) //down
                         {
-                            if (mapa[x][y + 1] != 1)
-                            {
-                                return new double[] { x, y + 1 };
-                            }
+                            return new double[] { x, y + 1 };
                         }
                         break;
                 }

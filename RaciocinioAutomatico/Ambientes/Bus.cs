@@ -10,19 +10,25 @@ namespace RaciocinioAutomatico.Ambientes
 {
     public class Bus : IProblema
     {
+        public int cadeirasLaterais;
+        public int cadeiraDeTras;
+        public int filas;
         public int numpessoas;
-        public List<Pessoa> pessoas = new List<Pessoa>();
+        public Dictionary<int, Pessoa> pessoas = new Dictionary<int, Pessoa>();
 
         public Random r = new Random();
 
         public Bus(int filas, int numCadeirasLaterais)
         {
-            numpessoas = (filas - 1) * (2* numCadeirasLaterais) //todas as filas menos a ultima
-                + (2 * numCadeirasLaterais) + 1; //ultima fila
-
-            for(int i = 0; i < numpessoas; i++)
+            cadeirasLaterais = numCadeirasLaterais;
+            cadeiraDeTras = (2 * numCadeirasLaterais) + 1;
+            this.filas = filas;
+            numpessoas = (filas - 1) * (2 * numCadeirasLaterais) //todas as filas menos a ultima
+                + cadeiraDeTras; //ultima fila
+            
+            for (int i = 0; i < numpessoas; i++)
             {
-                pessoas.Add(new Pessoa(i));
+                pessoas.Add(i,new Pessoa(i,numpessoas));
             }
         }
 
@@ -33,7 +39,47 @@ namespace RaciocinioAutomatico.Ambientes
 
         public double avaliar(double[] estado)
         {
-            throw new NotImplementedException();
+            if (estado == null) //estado null, não existe
+            {
+                return double.MinValue; //pontuação minima
+            }
+
+            int felicidadeGlobal = 0;
+
+            //dividir as cadeiras
+            double[][] divisor = estado.Chunk(cadeirasLaterais).ToArray();
+
+            //capturar a ultima fila ((2 * numCadeirasLaterais) + 1) ou seja 3 grupos
+            double[] ultimaFila = divisor.Skip(divisor.Length - 3).SelectMany(x => x).ToArray();
+
+            //agora divide bem os grupos
+            double[][] grupos = divisor.Take(divisor.Length - 3).Append(ultimaFila).ToArray();
+
+            foreach (double[] grupo in grupos)
+            {
+                //ponta esquerda
+                Pessoa naEsquerda;
+                Pessoa pessoa = pessoas[(int)grupo[0]];
+                Pessoa naDireita = pessoas[(int)grupo[1]];
+                felicidadeGlobal += pessoa.AvaliarCompanhia(new List<Pessoa> { naDireita });
+
+                //meio
+                for (int i = 1; i < grupo.Length -1; i++) 
+                {
+                    naEsquerda  = pessoas[(int)grupo[i - 1]];
+                    pessoa      = pessoas[(int)grupo[i]];
+                    naDireita   = pessoas[(int)grupo[i + 1]];
+                    felicidadeGlobal += pessoa.AvaliarCompanhia(new List<Pessoa> { naEsquerda, naDireita });
+                }
+
+                //ponta direita
+                naEsquerda = pessoas[(int)grupo[grupo.Length-2]];
+                pessoa = pessoas[(int)grupo[grupo.Length - 1]];
+                felicidadeGlobal += pessoa.AvaliarCompanhia(new List<Pessoa> { naEsquerda });
+            }
+
+
+            return felicidadeGlobal;
         }
 
         public double[] estado_inicial()

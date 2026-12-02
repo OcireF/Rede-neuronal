@@ -10,17 +10,33 @@ namespace RaciocinioAutomatico.Ambientes.Obj
     {
         public int id;
         public Dictionary<int, int> amizades = new Dictionary<int, int>(); //id da pessoa e o valor da amizade
+        public string sexo;
         public Random r = new Random();
         public Pessoa(int id, int numPessoas)
         {
             this.id = id;
-            for(int i = 0; i < numPessoas; i++)
+            if (r.NextDouble() > 0.5) //50/50 o sexo
+                sexo = "M";
+            else
+                sexo = "F";
+
+            for(int i = 0; i < numPessoas; i++) //para todas as pessoas no bus
             {
                 if(i != id)
                 {
-                    amizades[i] = r.Next(-3, 4); //valor da amizade entre -3 e 3
+                    amizades.Add(i, r.Next(-3, 4)); //valor da amizade entre -3 e 3
                 }
             }
+        }
+
+        public int AvaliarCompanhia(List<Pessoa> companhia)
+        {
+            int felicidade = 0;
+            foreach(Pessoa pessoa in companhia)
+            {
+                felicidade += amizades[pessoa.id];
+            }
+            return felicidade;
         }
     }
 }

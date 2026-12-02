@@ -1,4 +1,6 @@
 ﻿using RaciocinioAutomatico;
+using RaciocinioAutomatico.Ambientes;
+using RaciocinioAutomatico.Ambientes.Obj;
 using RaciocinioAutomatico.Ambients;
 using RaciocinioAutomatico.Extras;
 using RaciocinioAutomatico.Interfaces;
@@ -19,6 +21,8 @@ class Program
     static Texture2D tileset;// = Raylib.LoadTexture("Assets/Floor_TileSet.png");
     static Texture2D npcs;// = Raylib.LoadTexture("Assets/NPC.png");
     static Texture2D numbers;// = Raylib.LoadTexture("Assets/Numbers.png");
+    static Texture2D abc;// = Raylib.LoadTexture("Assets/abc.png");
+    static Texture2D busTileset;// = Raylib.LoadTexture("Assets/tileset bus.png");
 
     static void Main(string[] args)
     {
@@ -37,6 +41,10 @@ class Program
                 "(4) - zonas Planas ( 150x50 ) hillClimblers + Simulated Annealing\n" +
                 "(5) - Rota cidades ( 40x20 ) (15 cidades) hillClimbler com reinício aleatório (green) vs Simulated Annealing (orage)\n" +
                 "(6) - Tabelas comparar resultados (100x100) (35 cidades) hillClimbler com reinício aleatório vs Simulated Annealing\n" +
+
+                "\nTextes Parte 3.3 (pograma)\n" +
+                "(7) - felicidade no Bus (4 filas, 3 cadeiras por lateral) hillClimbler com reinício aleatório\n" +
+                "(8) - felicidade no bus (5 filas, 4 cadeiras por lateral) hillClimbler com reinício aleatório vs Simulated Annealing\n" +
 
                 "\nBotões:\n" +
                 " N - recomeçar os algoritmos\n" +
@@ -77,6 +85,13 @@ class Program
                 case 6:
                     TesteTabelasCidades((100, 100), 35, 20);
                     break;
+                case 7:
+                    SetupWindow();
+                    Bus(5, 3);
+                    break;
+                case 8:
+                    TesteTabelasBus(5, 4, 20);
+                    break;
             }
         }
     }
@@ -91,6 +106,9 @@ class Program
         tileset = Raylib.LoadTexture(AppContext.BaseDirectory + "Assets/Floor_TileSet.png");
         npcs = Raylib.LoadTexture(AppContext.BaseDirectory + "Assets/NPC.png");
         numbers = Raylib.LoadTexture(AppContext.BaseDirectory + "Assets/Numbers.png");
+        abc = Raylib.LoadTexture(AppContext.BaseDirectory + "Assets/abc.png");
+        busTileset = Raylib.LoadTexture(AppContext.BaseDirectory + "Assets/tileset bus.png");
+
         Raylib.SetTextureFilter(tileset, TextureFilter.Point); // para a pixel art nao ficar borrada
     }
     static void ResizeWindow((int x, int y) size)
@@ -231,6 +249,18 @@ class Program
         DrawCidades(size, cidades, algoritmos, cores);
     }
 
+    static void Bus(int numFilas, int numLateral)
+    {
+        Bus bus = new Bus(numFilas, numLateral);
+        HillClimbingReinicioAleatorio hillClimmer4 = new HillClimbingReinicioAleatorio(0, 20, new HillClimbing(bus), bus);
+        IAlgoritmoHill[] algoritmos = { hillClimmer4 };
+        //aumentar o speed do calculo
+        timerIndex = 0;     //max speed
+        frameSkiper = 10;    //skip 10 frames para acelarar o visual
+
+        DrawBus(numFilas, numLateral, bus, algoritmos); //int numFilas, int numLateral, Bus bus, IAlgoritmoHill[] hillClimmers
+    }
+
     static void TesteTabelasCidades((int x, int y) size, int numCidades, int numTestes)
     {
         RotaCidades cidades = new RotaCidades(size, numCidades);
@@ -257,6 +287,35 @@ class Program
             "Simulated Annealing\n" +
             " distancia minima = " + notasAnnealing.Min() + "\n" +
             " distancia media = " + (notasAnnealing.Sum() / numTestes) + "\n"
+            );
+    }
+
+    static void TesteTabelasBus(int numFilas, int numLateral, int numTestes)
+    {
+        Bus bus = new Bus(numFilas, numLateral);
+        double[] notasHCRA = new double[numTestes];
+        double[] notasAnnealing = new double[numTestes];
+
+        for (int i = 0; i < numTestes; i++)
+        {
+            HillClimbingReinicioAleatorio hillClimmerRA = new HillClimbingReinicioAleatorio(0, 20, new HillClimbing(bus), bus);
+            hillClimmerRA.FaserTudo();
+            notasHCRA[i] = hillClimmerRA.GetMelhorValor();
+
+            SimulatedAnnealing annealing = new SimulatedAnnealing(bus, double.MaxValue, 80, 0.01, (t) => t * 0.9999);
+            annealing.FaserTudo();
+            notasAnnealing[i] = annealing.GetMelhorValor();
+        }
+        Console.WriteLine();
+        Console.WriteLine(
+            "HillClimbing Reinicio Aleatorio\n" +
+            " felicidade Maxima = " + notasHCRA.Max() + "\n" +
+            " felicidade media = " + (notasHCRA.Sum() / numTestes) + "\n"
+            );
+        Console.WriteLine(
+            "Simulated Annealing\n" +
+            " felicidade Maxima = " + notasAnnealing.Max() + "\n" +
+            " felicidade media = " + (notasAnnealing.Sum() / numTestes) + "\n"
             );
     }
 
@@ -430,7 +489,6 @@ class Program
                 }
             }
 
-
             Raylib.BeginDrawing();
             Raylib.ClearBackground(Color.Black);
 
@@ -445,9 +503,6 @@ class Program
                     Raylib.DrawTexturePro(tileset, tile, destino, Vector2.Zero, 0f, Color.White);
                 }
             }
-
-
-
 
             //draw ROTAS
             for (int r = 0; r < hillClimmers.Length; r++) {
@@ -480,8 +535,6 @@ class Program
                 );
             }
 
-
-
             //draw citys
             foreach (int c in keysCidades)
             {
@@ -505,7 +558,6 @@ class Program
                 Raylib.DrawTexturePro(numbers, numberdigit2, numberdigit2Destino, Vector2.Zero, 0f, Color.White);
             }
 
-
             Raylib.EndDrawing();
 
             //keys
@@ -528,6 +580,97 @@ class Program
             }
         }
         Raylib.CloseWindow();
+    }
+
+    static void DrawBus(int numFilas, int numLateral, Bus bus, IAlgoritmoHill[] hillClimmers)
+    {
+        (int x, int y) size = (numFilas + 2, numLateral * 2 + 3);
+        ResizeWindow(size);
+
+        int[] pessoas = Enumerable.Range(0, bus.numpessoas).ToArray();
+
+        (int x, int y)[][] art = SetUpBusMap(size, numFilas, numLateral);
+
+        //Dictionary<int, (int x, int y)> cidades = rotaCidades.getCidades();
+        //List<int> keysCidades = cidades.Keys.ToList();
+
+        while (!Raylib.WindowShouldClose())
+        {
+            acumulador += Raylib.GetFrameTime();
+
+            if (acumulador >= timer[timerIndex]) //para controlar a velocidade de update do player nos estados
+            {
+                acumulador -= timer[timerIndex];
+                for (int i = 0; i < frameSkiper; i++)
+                {
+                    foreach (IAlgoritmoHill hillClimmer in hillClimmers)
+                    {
+                        hillClimmer.FaserPasso();
+                    }
+                }
+            }
+
+            Raylib.BeginDrawing();
+            Raylib.ClearBackground(Color.Black);
+
+            for (int x = 0; x < size.x; x++) //desenha mapa
+            {
+                for (int y = 0; y < size.y; y++)
+                {
+                    //draw tile
+                    Rectangle tile = new Rectangle(art[x][y].x * blockSize, art[x][y].y * blockSize, blockSize, blockSize);
+                    Rectangle destino = new Rectangle(x * blockSize * zoom, y * blockSize * zoom, blockSize * zoom, blockSize * zoom);
+
+                    Raylib.DrawTexturePro(busTileset, tile, destino, Vector2.Zero, 0f, Color.White);
+                }
+            }
+
+            //draw pessoas
+            foreach (int p in pessoas)
+            {
+                Pessoa pessoa = bus.pessoas[p]; //pegar a pessoa
+                Rectangle pessoaSprite = new Rectangle(32, 0, blockSize, blockSize);
+                Rectangle pessoaDestino = new Rectangle(pessoa.id * blockSize * zoom, pessoa.id * blockSize * zoom, blockSize * zoom, blockSize * zoom);
+                Raylib.DrawTexturePro(npcs, pessoaSprite, pessoaDestino, Vector2.Zero, 0f, Color.White);
+
+                int id = pessoa.id;
+                Rectangle numberdigit1 = new Rectangle(id * blockSize, 0, blockSize / 2, blockSize);
+                Rectangle numberdigit1Destino = new Rectangle(pessoa.id * blockSize * zoom, pessoa.id * blockSize * zoom, (blockSize / 2) * zoom, blockSize * zoom);
+                Raylib.DrawTexturePro(numbers, numberdigit1, numberdigit1Destino, Vector2.Zero, 0f, Color.White);
+            }
+
+            Raylib.EndDrawing();
+
+            //keys
+            if (Raylib.IsKeyPressed(KeyboardKey.N)) //reniciar os hillClibers
+            {
+                Console.WriteLine("\nReset");
+                foreach (IAlgoritmoHill hillClimmer in hillClimmers)
+                {
+                    hillClimmer.Restart();
+                }
+            }
+            else if (Raylib.IsKeyPressed(KeyboardKey.Up))
+            {
+                updateSpeed(1);
+            }
+            else if (Raylib.IsKeyPressed(KeyboardKey.Down))
+            {
+                updateSpeed(-1);
+            }
+        }
+        Raylib.CloseWindow();
+    }
+
+    //função para criar o visual do bus
+    static (int x, int y)[][] SetUpBusMap((int x, int y) size, int numFilas, int numLateral)
+    {
+        (int x, int y)[][] art = new (int x, int y)[size.x][];
+        for (int i = 0; i < size.x; i++)
+        {
+            art[i] = new (int x, int y)[size.y];
+        }
+        return art;
     }
 
     //função para ajudar a criar o gradiente de verde->amarelo->vermelho, feita com ajuda da AI

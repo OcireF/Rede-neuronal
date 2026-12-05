@@ -20,6 +20,7 @@ namespace RaciocinioAutomatico
         private double valor_melhor_estado = double.MinValue;
         private double valorAlvo;
         public int passos = 0;
+        private bool suprimirPrints = false;
 
         public HillClimbingReinicioAleatorio(double valorAlvo, int max_reinicios, HillClimbing hillClimber, IProblema problema)
         {
@@ -95,13 +96,24 @@ namespace RaciocinioAutomatico
 
         public double[] GetEstado()
         {
-            if(loop >= max_reinicios) //caso finalizou retorna o melhor estado encontrado
+            if(foundBest || loop >= max_reinicios) //caso finalizou retorna o melhor estado encontrado
             { 
                 return melhorEstado;
             }
             else //se não retorna o estado atual do hillClimber
             {
                 return hillClimber.GetEstado();
+            }
+        }
+        public double GetValue()
+        {
+            if (foundBest || loop >= max_reinicios) //caso completou retorna o melhor estado encontrado
+            {
+                return valor_melhor_estado;
+            }
+            else
+            {
+                return hillClimber.GetValue();
             }
         }
 
@@ -117,13 +129,21 @@ namespace RaciocinioAutomatico
 
         public void PrintResults()
         {
-            Console.WriteLine(
-                "\nAlgoritmo : Reinicio Aleatorio" +
-                "\n Passos feitos = " + passos +
-                "\n Reset feitos = " + loop +
-                "\n Valor do melhor Estado = " + valor_melhor_estado +
-                "\n Melhor Estado = [" + string.Join(", ", melhorEstado) + "]"
-                );
+            if (!suprimirPrints)
+            {
+                Console.WriteLine(
+                    "\nAlgoritmo : Reinicio Aleatorio" +
+                    "\n Passos feitos = " + passos +
+                    "\n Reset feitos = " + loop +
+                    "\n Valor do melhor Estado = " + valor_melhor_estado +
+                    "\n Melhor Estado = [" + string.Join(", ", melhorEstado) + "]"
+                    );
+            }
+        }
+
+        public void SuprimirPrints()
+        {
+            suprimirPrints = true;
         }
     }
 }

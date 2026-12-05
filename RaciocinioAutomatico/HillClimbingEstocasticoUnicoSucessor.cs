@@ -22,7 +22,7 @@ namespace RaciocinioAutomatico
         public override double[] EscolherSucessor( Func<double[], double> avaliador, double valorEstadoAtual) // IComparer<double[]> comparador
         {
             //fica a dar loop até encontrar um sucessor escolhido ou chegar no maximo numero de procuras
-            //fase estocastica
+            //fase estocastica com um sucessor random
             for (int i = 0; i < maxLoops; i++) 
             {
                 double[] sucessorEscolhido = problema.randomSucessor(estado);

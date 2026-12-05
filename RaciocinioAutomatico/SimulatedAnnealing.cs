@@ -22,6 +22,7 @@ namespace RaciocinioAutomatico
         private Func<double, double> Arrefecedor;
         private Random r = new Random();
         public int passos = 0;
+        private bool suprimirPrints = false;
 
         public SimulatedAnnealing(IProblema problema, double valorAlvo, double temperaturaInicial, double temperaturaCongelamento, Func<double, double> Arrefecedor) 
         {
@@ -105,6 +106,19 @@ namespace RaciocinioAutomatico
                 return estadoAtual;
             }
         }
+
+        public double GetValue()
+        {
+            if (completed) //caso completou retorna o melhor estado encontrado
+            {
+                return valor_melhor_estado;
+            }
+            else
+            {
+                return valorEstadoAtual;
+            }
+        }
+
         public double GetMelhorValor()
         {
             return valor_melhor_estado;
@@ -123,12 +137,19 @@ namespace RaciocinioAutomatico
 
         public void PrintResults()
         {
-            Console.WriteLine(
-                "\nAlgoritmo : Simulated Annealing" + 
-                "\n Passos feitos = " + passos + 
-                "\n Temperatura = " + temperaturaAtual +
-                "\n Valor do melhor estado = " + valor_melhor_estado+
-                "\n Melhor Estado = [" + string.Join(", ", melhorEstado) + "]");
+            if (!suprimirPrints) {
+                Console.WriteLine(
+                    "\nAlgoritmo : Simulated Annealing" +
+                    "\n Passos feitos = " + passos +
+                    "\n Temperatura = " + temperaturaAtual +
+                    "\n Valor do melhor estado = " + valor_melhor_estado +
+                    "\n Melhor Estado = [" + string.Join(", ", melhorEstado) + "]");
+            }
+        }
+
+        public void SuprimirPrints()
+        {
+            suprimirPrints = true;
         }
     }
 }

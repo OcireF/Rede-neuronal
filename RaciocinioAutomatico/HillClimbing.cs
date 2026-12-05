@@ -20,10 +20,6 @@ namespace RaciocinioAutomatico
             this.problema = problema; //problema
         }
 
-        public void SuprimirPrints()
-        {
-            suprimirPrints = true;
-        }
         //exemplo do codigo do prof
         /*public double[] NormalHillClimbing(IProblema problema)
         {
@@ -64,9 +60,7 @@ namespace RaciocinioAutomatico
             if (novoEstado == null || valorNovoEstado <= valorEstado) //região plana/maximo local ou não existem mais estados
             {
                 completed = true;
-                if (!suprimirPrints) {
-                    PrintResults();
-                }
+                PrintResults();
                 return;
             }
             else //uptade o novo estado e valor
@@ -123,6 +117,11 @@ namespace RaciocinioAutomatico
             return estado;
         }
 
+        public double GetValue()
+        {
+            return valorEstado;
+        }
+
         public bool IsCompleted()
         {
             return completed;
@@ -130,14 +129,20 @@ namespace RaciocinioAutomatico
 
         public virtual void PrintResults()
         {
-            Console.WriteLine(
+            if (!suprimirPrints)
+            {
+                Console.WriteLine(
                 "\nAlgoritmo : " + algoritmoName +
                 "\n Passos feitos = " + passos +
                 "\n Valor do Estado = " + valorEstado +
                 "\n Estado = [" + string.Join(", ", estado) + "]"
                 );
+            }
         }
-
+        public void SuprimirPrints()
+        {
+            suprimirPrints = true;
+        }
 
     }
 }

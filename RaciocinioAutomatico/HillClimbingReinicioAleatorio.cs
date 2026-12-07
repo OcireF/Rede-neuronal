@@ -76,13 +76,13 @@ namespace RaciocinioAutomatico
                 }
             }
         }
-        public void FaserTudo()
+        public int FaserTudo()
         {
             while(!(foundBest || loop >= max_reinicios)) //faz passos
             {
                 FaserPasso();
             }
-            return;
+            return passos;
         }
 
         public double[] GetMelhorEstado()

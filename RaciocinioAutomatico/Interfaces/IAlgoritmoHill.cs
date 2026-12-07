@@ -9,7 +9,7 @@ namespace RaciocinioAutomatico.Interfaces
     public interface IAlgoritmoHill
     {
         public void FaserPasso(); //fazer um passo
-        public void FaserTudo(); //faz os passos todos de uma vez
+        public int FaserTudo(); //faz os passos todos de uma vez e retorna o numero de passos feitos
         public double[] GetEstado(); //get estado atual
         public double GetValue(); //get valor do estado
         public void Restart(); //restart algorimo

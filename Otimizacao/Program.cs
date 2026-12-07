@@ -264,120 +264,22 @@ class Program
         RotaCidades cidades = new RotaCidades(size, numCidades);
 
         Console.WriteLine();
-
-        TesteAlgoritmo(new HillClimbing(cidades), numTestes, "hill Climming", true);
-        TesteAlgoritmo(new HillClimbingEstocastico(cidades), numTestes, "hill Climmer estocastico", true);
-        TesteAlgoritmo(new HillClimbingEstocasticoUnicoSucessor(cidades), numTestes, "hill Climmer estocastico com unico Sucessor", true);
-        TesteAlgoritmo(new HillClimbingReinicioAleatorio(0, 20, new HillClimbing(cidades), cidades), numTestes, "hill Climmer Reinicio Aleatorio", true);
-        TesteAlgoritmo(new SimulatedAnnealing(cidades, 0, 80, 0.01, (t) => t * 0.9999), numTestes, "Simulated Annealing", true);
-
-
-        /*double[] notasHC = //new double[numTestes];
-        double[] notasHCE = //new double[numTestes];
-        double[] notasHCEuS = //new double[numTestes];
-        double[] notasHCRA = new //double[numTestes];
-        double[] notasAnnealing = //new double[numTestes];
-
-        for (int i = 0; i < numTestes; i++)
-        {
-            //hill Climmer
-            HillClimbing hillClimmer = new HillClimbing(cidades);
-            hillClimmer.FaserTudo();
-            notasHC[i] = -hillClimmer.GetValorEstado();
-            sw.Stop();
-
-            //hill Climmer estocastico
-            HillClimbingEstocastico hillClimmerE = new HillClimbingEstocastico(cidades);
-            hillClimmerE.FaserTudo();
-            notasHCE[i] = -hillClimmerE.GetValorEstado();
-
-            //hill Climmer estocastico
-            HillClimbingEstocasticoUnicoSucessor hillClimmerEuS = new HillClimbingEstocasticoUnicoSucessor(cidades);
-            hillClimmerEuS.FaserTudo();
-            notasHCEuS[i] = -hillClimmerEuS.GetValorEstado();
-
-            //hill Climmer Reinicio Aleatorio
-            HillClimbingReinicioAleatorio hillClimmerRA = new HillClimbingReinicioAleatorio(0, 20, new HillClimbing(cidades), cidades);
-            hillClimmerRA.FaserTudo();
-            notasHCRA[i] = -hillClimmerRA.GetMelhorValor();
-
-            //Simulated Annealing
-            SimulatedAnnealing annealing = new SimulatedAnnealing(cidades, 0, 80, 0.01, (t) => t * 0.9999);
-            annealing.FaserTudo();
-            notasAnnealing[i] = -annealing.GetMelhorValor();
-        }*/
-
-
-        /*Console.WriteLine(
-            "hillClimming\n" +
-            " distancia minima = " + notasHC.Min() + "\n" +
-            " distancia media = " + (notasHC.Sum() / numTestes) + "\n"
-            );
-
-        Console.WriteLine(
-            "hill Climmer Estocastico\n" +
-            " distancia minima = " + notasHCE.Min() + "\n" +
-            " distancia media = " + (notasHCE.Sum() / numTestes) + "\n"
-            );
-
-        Console.WriteLine(
-            "hill Climmer Estocastico unico sucessor\n" +
-            " distancia minima = " + notasHCEuS.Min() + "\n" +
-            " distancia media = " + (notasHCEuS.Sum() / numTestes) + "\n"
-            );
-
-        Console.WriteLine(
-            "HillClimbing Reinicio Aleatorio\n" +
-            " distancia minima = " + notasHCRA.Min() + "\n" +
-            " distancia media = " + (notasHCRA.Sum() / numTestes) + "\n"
-            );
-        Console.WriteLine(
-            "Simulated Annealing\n" +
-            " distancia minima = " + notasAnnealing.Min() + "\n" +
-            " distancia media = " + (notasAnnealing.Sum() / numTestes) + "\n"
-            );*/
+        String type = "Km"; //tipo do valor a maximizar
+        TesteAlgoritmo(new HillClimbing(cidades), numTestes, "hill Climbing", type, true);
+        TesteAlgoritmo(new HillClimbingEstocastico(cidades), numTestes, "hill Climmer estocastico", type, true);
+        TesteAlgoritmo(new HillClimbingEstocasticoUnicoSucessor(cidades), numTestes, "hill Climmer estocastico com unico Sucessor", type, true);
+        TesteAlgoritmo(new HillClimbingReinicioAleatorio(0, 20, new HillClimbing(cidades), cidades), numTestes, "hill Climmer Reinicio Aleatorio", type, true);
+        TesteAlgoritmo(new SimulatedAnnealing(cidades, 0, 80, 0.01, (t) => t * 0.9999), numTestes, "Simulated Annealing", type, true);
     }
-
-    static void TesteAlgoritmo(IAlgoritmoHill agoritmo, int numTestes, String nomeAlgorimo, bool inverter = false)
-    {
-        agoritmo.SuprimirPrints(); //suprimir prints internas de completar algorirtmo
-        double[] notas = new double[numTestes];
-        Stopwatch sw = Stopwatch.StartNew();
-
-        for (int i = 0; i < numTestes; i++)
-        {
-            agoritmo.FaserTudo();           //corre o passos todos
-            notas[i] = agoritmo.GetValue();;//salva o valor maximo encontrado
-            agoritmo.Restart();             //restar do algorimo para o procimo passo
-        }
-
-        sw.Stop();
-        double timeMedio = (sw.ElapsedMilliseconds) / numTestes;
-
-        double bestValue = notas.Max();
-        double valorMedio = (notas.Sum() / numTestes);
-
-        if (inverter)
-        {
-            bestValue = -bestValue;
-            valorMedio = -valorMedio;
-        }
-
-        Console.WriteLine(
-            nomeAlgorimo + "\n" +
-            " Melhor valor  = " + bestValue + "\n" +
-            " Valor medio = " + valorMedio + "\n" +
-            " Tempo Medio = " + timeMedio + " ms\n"
-            );
-
-        return;
-    }
-
 
     static void TesteTabelasBus(int numFilas, int numLateral, int numTestes)
     {
         Bus bus = new Bus(numFilas, numLateral);
-        double[] notasHCRA = new double[numTestes];
+        String type = "felicidade"; //tipo do valor a maximizar
+        TesteAlgoritmo(new HillClimbingReinicioAleatorio(0, 20, new HillClimbing(bus), bus), numTestes, "hill Climmer Reinicio Aleatorio", type);
+        TesteAlgoritmo(new SimulatedAnnealing(bus, double.MaxValue, 80, 0.01, (t) => t * 0.9999), numTestes, "Simulated Annealing", type);
+
+        /*double[] notasHCRA = new double[numTestes];
         double[] notasAnnealing = new double[numTestes];
 
         for (int i = 0; i < numTestes; i++)
@@ -400,7 +302,48 @@ class Program
             "Simulated Annealing\n" +
             " felicidade Maxima = " + notasAnnealing.Max() + "\n" +
             " felicidade media = " + (notasAnnealing.Sum() / numTestes) + "\n"
+            );*/
+    }
+
+    static void TesteAlgoritmo(IAlgoritmoHill agoritmo, int numTestes, String nomeAlgorimo, String type = "", bool inverter = false)
+    {
+        agoritmo.SuprimirPrints(); //suprimir prints internas de completar algorirtmo
+        double[] notas = new double[numTestes];
+        int passostotais = 0;
+
+
+        Stopwatch sw = Stopwatch.StartNew();
+
+        for (int i = 0; i < numTestes; i++)
+        {
+            int passosFeitos = agoritmo.FaserTudo(); //corre o passos todos
+            passostotais += passosFeitos;
+            notas[i] = agoritmo.GetValue();;//salva o valor maximo encontrados
+            agoritmo.Restart();             //restar do algorimo para o procimo teste
+        }
+
+        sw.Stop();
+        double timeMedio = (sw.ElapsedMilliseconds) / numTestes;
+
+        double bestValue = notas.Max();
+        double valorMedio = (notas.Sum() / numTestes);
+
+        if (inverter)
+        {
+            bestValue = -bestValue;
+            valorMedio = -valorMedio;
+        }
+        int passosMedios = passostotais / numTestes;
+
+        Console.WriteLine(
+            nomeAlgorimo + "\n" +
+            " Melhor valor  = " + bestValue + " " + type + "\n" +
+            " Valor medio = " + valorMedio + " " + type + "\n" +
+            " Passos medios = " + passosMedios + "\n" +
+            " Tempo Medio = " + timeMedio + " ms\n"
             );
+
+        return;
     }
 
     static IAlgoritmoHill[] GetHillClibers(IProblema problema, double valorAlvo)

@@ -70,12 +70,13 @@ namespace RaciocinioAutomatico
                 return;
             }
         }
-        public void FaserTudo()
+        public int FaserTudo()
         {
             while (!completed) //faz passos
             {
                 FaserPasso();
             }
+            return passos;
         }
 
         //Max Fuction, retorna o maior valor dos Sucessores

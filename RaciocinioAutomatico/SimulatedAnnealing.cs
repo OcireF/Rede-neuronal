@@ -86,13 +86,13 @@ namespace RaciocinioAutomatico
                 valorEstadoAtual = valorSucessor;
             }
         }
-        public void FaserTudo()
+        public int FaserTudo()
         {
             while(!completed) //faz passos
             {
                 FaserPasso();
             }
-            return;
+            return passos;
         }
 
         public double[] GetEstado()

@@ -611,12 +611,13 @@ class Program
 
     static void DrawBus(int numFilas, int numLateral, Bus bus, IAlgoritmoHill[] hillClimmers)
     {
-        (int x, int y) size = (numFilas + 2, numLateral * 2 + 3);
+        (int x, int y) size = (numFilas + 3, numLateral * 2 + 3);
         ResizeWindow(size);
 
         var pessoas = bus.pessoas;
 
         (int x, int y)[][] art = SetUpBusMap(size, numFilas, numLateral);
+        Dictionary<int, (int x, int y)> cadeiras = setUpCadeiras(size, numFilas, numLateral);
 
         //Dictionary<int, (int x, int y)> cidades = rotaCidades.getCidades();
         //List<int> keysCidades = cidades.Keys.ToList();
@@ -653,19 +654,36 @@ class Program
             }
             var estado = hillClimmers[0].GetEstado();
             //draw pessoas
-            foreach (int idPessoa in estado)
+            //foreach (int idPessoa in estado)
+            for(int i =0; i < estado.Length; i++)
             {
-                Pessoa pessoa = bus.pessoas[idPessoa]; //pegar a pessoa
-                Rectangle pessoaSprite = new Rectangle(32, 0, blockSize, blockSize);
-                Rectangle pessoaDestino = new Rectangle(pessoa.id * blockSize * zoom, pessoa.id * blockSize * zoom, blockSize * zoom, blockSize * zoom);
+                int pessoaID = (int)estado[i];
+                (int x, int y) pos = cadeiras[i];
+                Pessoa pessoa = bus.pessoas[pessoaID]; //pegar a pessoa
+                Rectangle pessoaSprite = new Rectangle(48, pessoa.sexo == "M" ? 0 : 16, blockSize, blockSize);
+                Rectangle pessoaDestino = new Rectangle(pos.x * blockSize * zoom, pos.y * blockSize * zoom, blockSize * zoom, blockSize * zoom);
                 Raylib.DrawTexturePro(npcs, pessoaSprite, pessoaDestino, Vector2.Zero, 0f, Color.White);
+                
+                /*
+                //letra
+                Rectangle letra = new Rectangle((pessoaID % 26) * blockSize, 0, blockSize / 2, blockSize / 2);//catura a letra
+                Rectangle letraDestino = new Rectangle((pos.x * blockSize + 4) * zoom, (pos.y * blockSize + 4) * zoom, (blockSize / 2) * zoom, (blockSize / 2) * zoom);
+                Raylib.DrawTexturePro(abc, letra, letraDestino, Vector2.Zero, 0f, Color.White);*/
 
-                int id = pessoa.id;
-                Rectangle numberdigit1 = new Rectangle(id * blockSize, 0, blockSize / 2, blockSize);
-                Rectangle numberdigit1Destino = new Rectangle(pessoa.id * blockSize * zoom, pessoa.id * blockSize * zoom, (blockSize / 2) * zoom, blockSize * zoom);
+                //digit 1
+                int digit1 = pessoaID / 10; //catura o digito das desenas
+                Rectangle numberdigit1 = new Rectangle(digit1 * blockSize, 0, blockSize / 2, blockSize);
+                Rectangle numberdigit1Destino = new Rectangle((pos.x * blockSize + 0) * zoom, (pos.y * blockSize - 1 ) * zoom, (blockSize / 2) * zoom, blockSize * zoom);
                 Raylib.DrawTexturePro(numbers, numberdigit1, numberdigit1Destino, Vector2.Zero, 0f, Color.White);
-            }
 
+                //digit 2
+                int digit2 = pessoaID - (digit1 * 10); //catura o 2 digito
+                Rectangle numberdigit2 = new Rectangle(digit2 * blockSize, 0, blockSize / 2, blockSize);
+                Rectangle numberdigit2Destino = new Rectangle((pos.x * blockSize + 7) * zoom, (pos.y * blockSize - 1) * zoom, (blockSize / 2) * zoom, blockSize * zoom);
+                Raylib.DrawTexturePro(numbers, numberdigit2, numberdigit2Destino, Vector2.Zero, 0f, Color.White);
+
+            }
+            
             Raylib.EndDrawing();
 
             //keys
@@ -692,54 +710,119 @@ class Program
     //função para criar o visual do bus
     static (int x, int y)[][] SetUpBusMap((int x, int y) size, int numFilas, int numLateral)
     {
+        //art indexs
+        (int x, int y) cantoSE = (0, 0);
+        (int x, int y) cantoIE = (0, 2);
+        (int x, int y) cantoSD = (4, 0);
+        (int x, int y) cantoID = (4, 2);
+
+        (int x, int y) backWall = (0, 1);
+        (int x, int y) upWall = (2, 0);
+        (int x, int y) downWall = (2, 2);
+        (int x, int y) frontMirror = (4, 1);
+
+        (int x, int y) rodaSE = (1, 0);
+        (int x, int y) rodaIE = (1, 2);
+        (int x, int y) rodaSD = (3, 0);
+        (int x, int y) rodaID = (3, 2);
+
+        (int x, int y) cadeira = (1, 1);
+        (int x, int y) busfloor = (2, 1);
+        (int x, int y) motorista = (3, 1);
+
+        //setup variable
         (int x, int y)[][] art = new (int x, int y)[size.x][];
         for (int i = 0; i < size.x; i++)
         {
             art[i] = new (int x, int y)[size.y];
         }
 
-        for(int x = 1; x < size.x-1; x++)
+
+        //back of bus
+        art[0][0] = cantoSE; //canto superior esquerdo
+        for(int y = 1; y < size.y-1; y++)//parede lateral esquerda
+        {
+            art[0][y] = backWall; 
+        }
+        art[0][size.y - 1] = cantoIE; //canto inferior esquerdo
+
+        //front of bus
+        art[size.x - 1][0] = cantoSD;
+        for (int y = 1; y < size.y - 1; y++)//parede direita
+        {
+            art[size.x - 1][y] = frontMirror;
+        }
+        art[size.x - 1][size.y - 1] = cantoID;
+
+        //superior do bus
+        for (int x = 1; x < size.x-1; x++) //parede Superior
+        {
+            art[x][0] = upWall;
+        }
+        //inferior do bus
+        for (int x = 1; x < size.x - 1; x++) //parede inferior
+        {
+            art[x][size.y -1] = downWall;
+        }
+        //4 rodas //size.y - 2
+        art[1][0] = rodaSE;
+        art[size.x - 2][0] = rodaSD;
+        art[1][size.y - 1] = rodaIE;
+        art[size.x - 2][size.y - 1] = rodaID;
+
+        //interior do bus
+        //cadeiras
+        for (int x = 1; x < size.x - 2; x++) //setupCaderias
         {
             for (int y = 1; y < size.y - 1; y++)
             {
-                art[x][y] = (1, 1);
+                art[x][y] = cadeira;
+            }
+        }
+        for (int x = 2; x < size.x - 1; x++) //clear onde não tem cadeiras e é chão
+        {
+            art[x][numLateral + 1] = busfloor;
+        }
+        //parte do motorista
+        art[size.x - 2][1] = motorista;
+        for (int y = 2; y < size.y - 1; y++) //passagem para a saida
+        {
+            art[size.x - 2][y] = busfloor;
+        }
+
+
+        return art;
+    }
+    //funcao criar os lugares de cada cadeira
+    static Dictionary<int, (int x, int y)> setUpCadeiras((int x, int y) size, int numFilas, int numLateral)
+    {
+        var cadeiras = new Dictionary<int, (int x, int y)>();
+        int xStart = size.x - 3;
+        int yStart = 1;
+        int cadeiraIndex = 0;
+
+        for (int f = 0; f < numFilas - 1; f++) //menos a ultima fila
+        {
+            for(int b = 0; b < numLateral * 2; b++)
+            {
+                int space = 0; //espaco entre cadeiras
+                if(b >= numLateral)
+                {
+                    space = 1;
+                }
+
+                cadeiras.Add(cadeiraIndex, (xStart - f, yStart + space + b));
+                cadeiraIndex++;
             }
         }
 
-        for (int x = 2; x < size.x - 1; x++)
+        //fila do fundo
+        for (int b = 0; b < numLateral * 2 + 1; b++)
         {
-            art[x][numLateral + 1] = (2, 2);
+            cadeiras.Add(cadeiraIndex, (xStart - numFilas+1, yStart + b));
+            cadeiraIndex++;
         }
-
-
-        art[0][0] = (0, 0); //canto superior esquerdo
-        for(int y = 1; y < size.y-1; y++)//parede lateral esquerda
-        {
-            art[0][y] = (0, 1); 
-        }
-        art[0][size.y - 1] = (0, 4); //canto superior esquerdo
-
-        for(int x = 1; x < size.x-1; x++) //parede Superior
-        {
-            art[x][0] = (1, 0);   
-        }
-        art[size.x - 1][0] = (3, 0); //curva do vidro 1 cima
-        art[size.x - 1][1] = (3, 1); //curva do vidro 2 cima
-        art[size.x - 1][2] = (3, 2); //condutor
-
-        for (int y = 3; y < size.y - 2; y++)//parede direita
-        {
-            art[size.x - 1][y] = (4, 2);
-        }
-
-        for (int x = 1; x < size.x - 1; x++) //parede inferior
-        {
-            art[x][size.y -1] = (1, 4);
-        }
-        art[size.x - 1][size.y - 2] = (3, 3); //curva do vidro 1 cima
-        art[size.x - 1][size.y - 1] = (3, 4); //curva do vidro 2 cima
-
-        return art;
+        return cadeiras;
     }
 
     //função para ajudar a criar o gradiente de verde->amarelo->vermelho, feita com ajuda da AI

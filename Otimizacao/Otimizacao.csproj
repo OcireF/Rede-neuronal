@@ -16,6 +16,9 @@
     </ItemGroup>
 	
     <ItemGroup>
+      <None Update="Assets\abc.png">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </None>
       <None Update="Assets\Bus_Tileset.png">
         <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       </None>

@@ -135,6 +135,30 @@ namespace RaciocinioAutomatico.Ambientes
             return novoEstado;
         }
 
+        public List<int> CadeirasVesinhas(int cadeiraID)
+        {
+            var cadeirasVesinhas = new List<int>();
+            if (cadeiraID < numpessoas - cadeiraDeTras) //grupos normais
+            {
+                var grupo = cadeiraID / cadeirasLaterais; //calcula o grupo da cadeira
+                var cadeiraGrupo = cadeiraID % cadeirasLaterais; //calcula a posição da cadeira no grupo
+                if (cadeiraGrupo > 0) //se não for a primeira cadeira do grupo
+                {
+                    cadeirasVesinhas.Add(cadeiraID - 1); //adiciona a cadeira da esquerda
+                }
+                if (cadeiraGrupo < cadeirasLaterais) //se não for a ultima cadeira do grupo
+                {
+                    cadeirasVesinhas.Add(cadeiraID + 1); //adiciona a cadeira da direita
+                }
+            }
+            else //ultima fila
+            {
+                var cadeiraGrupo = cadeiraID - (numpessoas - cadeiraDeTras); //calcula a posição da cadeira na ultima fila
+            }
+
+            return cadeirasVesinhas;
+        }
+
 
     }
 }

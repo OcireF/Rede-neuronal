@@ -89,10 +89,10 @@ class Program
                     break;
                 case 7:
                     SetupWindow();
-                    Bus(5, 3);
+                    Bus(6, 3);
                     break;
                 case 8:
-                    TesteTabelasBus(5, 4, 20);
+                    TesteTabelasBus(6, 4, 20);
                     break;
             }
         }

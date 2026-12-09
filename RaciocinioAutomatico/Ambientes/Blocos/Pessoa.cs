@@ -11,7 +11,9 @@ namespace RaciocinioAutomatico.Ambientes.Obj
         public int id;
         public Dictionary<int, int> amizades = new Dictionary<int, int>(); //id da pessoa e o valor da amizade
         public string sexo;
-        public Random r = new Random();
+        private Random r = new Random();
+        //private List<Pessoa> companhia;
+        public int felicidadeAtual = 0;
         public Pessoa(int id, int numPessoas)
         {
             this.id = id;
@@ -31,11 +33,13 @@ namespace RaciocinioAutomatico.Ambientes.Obj
 
         public int AvaliarCompanhia(List<Pessoa> companhia)
         {
+            //this.companhia = companhia; //salva a companhia atual
             int felicidade = 0;
             foreach(Pessoa pessoa in companhia)
             {
                 felicidade += amizades[pessoa.id];
             }
+            felicidadeAtual = felicidade;
             return felicidade;
         }
     }

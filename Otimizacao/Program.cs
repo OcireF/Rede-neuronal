@@ -24,6 +24,7 @@ class Program
     static Texture2D numbers;// = Raylib.LoadTexture("Assets/Numbers.png");
     static Texture2D abc;// = Raylib.LoadTexture("Assets/abc.png");
     static Texture2D busTileset;// = Raylib.LoadTexture("Assets/tileset bus.png");
+    static Texture2D emotes;
 
     static void Main(string[] args)
     {
@@ -88,7 +89,7 @@ class Program
                     break;
                 case 7:
                     SetupWindow();
-                    Bus(5, 2);
+                    Bus(5, 3);
                     break;
                 case 8:
                     TesteTabelasBus(5, 4, 20);
@@ -109,6 +110,7 @@ class Program
         numbers = Raylib.LoadTexture(AppContext.BaseDirectory + "Assets/Numbers.png");
         abc = Raylib.LoadTexture(AppContext.BaseDirectory + "Assets/abc.png");
         busTileset = Raylib.LoadTexture(AppContext.BaseDirectory + "Assets/Bus_Tileset.png");
+        emotes = Raylib.LoadTexture(AppContext.BaseDirectory + "Assets/sentimentos.png");
 
         Raylib.SetTextureFilter(tileset, TextureFilter.Point); // para a pixel art nao ficar borrada
     }
@@ -619,6 +621,8 @@ class Program
         (int x, int y)[][] art = SetUpBusMap(size, numFilas, numLateral);
         Dictionary<int, (int x, int y)> cadeiras = setUpCadeiras(size, numFilas, numLateral);
 
+        bool drawNumbers = false;
+
         //Dictionary<int, (int x, int y)> cidades = rotaCidades.getCidades();
         //List<int> keysCidades = cidades.Keys.ToList();
 
@@ -663,25 +667,44 @@ class Program
                 Rectangle pessoaSprite = new Rectangle(48, pessoa.sexo == "M" ? 0 : 16, blockSize, blockSize);
                 Rectangle pessoaDestino = new Rectangle(pos.x * blockSize * zoom, pos.y * blockSize * zoom, blockSize * zoom, blockSize * zoom);
                 Raylib.DrawTexturePro(npcs, pessoaSprite, pessoaDestino, Vector2.Zero, 0f, Color.White);
-                
+
                 /*
                 //letra
                 Rectangle letra = new Rectangle((pessoaID % 26) * blockSize, 0, blockSize / 2, blockSize / 2);//catura a letra
                 Rectangle letraDestino = new Rectangle((pos.x * blockSize + 4) * zoom, (pos.y * blockSize + 4) * zoom, (blockSize / 2) * zoom, (blockSize / 2) * zoom);
                 Raylib.DrawTexturePro(abc, letra, letraDestino, Vector2.Zero, 0f, Color.White);*/
 
-                //digit 1
-                int digit1 = pessoaID / 10; //catura o digito das desenas
-                Rectangle numberdigit1 = new Rectangle(digit1 * blockSize, 0, blockSize / 2, blockSize);
-                Rectangle numberdigit1Destino = new Rectangle((pos.x * blockSize + 0) * zoom, (pos.y * blockSize - 1 ) * zoom, (blockSize / 2) * zoom, blockSize * zoom);
-                Raylib.DrawTexturePro(numbers, numberdigit1, numberdigit1Destino, Vector2.Zero, 0f, Color.White);
+                int felicidade = pessoa.felicidadeAtual;
+                int emote = 0; //ofset indicador 
+                if (felicidade < -5) //sellect emote
+                    emote = 0;
+                else if (felicidade < 0)
+                    emote = 1;
+                else if (felicidade == 0)
+                    emote = 2;
+                else if (felicidade < 5)
+                    emote = 3;
+                else if (felicidade > 5)
+                    emote = 4;
 
-                //digit 2
-                int digit2 = pessoaID - (digit1 * 10); //catura o 2 digito
-                Rectangle numberdigit2 = new Rectangle(digit2 * blockSize, 0, blockSize / 2, blockSize);
-                Rectangle numberdigit2Destino = new Rectangle((pos.x * blockSize + 7) * zoom, (pos.y * blockSize - 1) * zoom, (blockSize / 2) * zoom, blockSize * zoom);
-                Raylib.DrawTexturePro(numbers, numberdigit2, numberdigit2Destino, Vector2.Zero, 0f, Color.White);
+                Rectangle emoteSprite = new Rectangle(emote * blockSize, 0, blockSize, blockSize);
+                Rectangle emoteDestino = new Rectangle(pos.x * blockSize * zoom, pos.y * blockSize * zoom, blockSize * zoom, blockSize * zoom);
+                Raylib.DrawTexturePro(emotes, emoteSprite, emoteDestino, Vector2.Zero, 0f, Color.White);
 
+                if (drawNumbers)
+                {
+                    //digit 1
+                    int digit1 = pessoaID / 10; //catura o digito das desenas
+                    Rectangle numberdigit1 = new Rectangle(digit1 * blockSize, 0, blockSize / 2, blockSize);
+                    Rectangle numberdigit1Destino = new Rectangle((pos.x * blockSize + 0) * zoom, (pos.y * blockSize - 1) * zoom, (blockSize / 2) * zoom, blockSize * zoom);
+                    Raylib.DrawTexturePro(numbers, numberdigit1, numberdigit1Destino, Vector2.Zero, 0f, Color.White);
+
+                    //digit 2
+                    int digit2 = pessoaID - (digit1 * 10); //catura o 2 digito
+                    Rectangle numberdigit2 = new Rectangle(digit2 * blockSize, 0, blockSize / 2, blockSize);
+                    Rectangle numberdigit2Destino = new Rectangle((pos.x * blockSize + 7) * zoom, (pos.y * blockSize - 1) * zoom, (blockSize / 2) * zoom, blockSize * zoom);
+                    Raylib.DrawTexturePro(numbers, numberdigit2, numberdigit2Destino, Vector2.Zero, 0f, Color.White);
+                }
             }
             
             Raylib.EndDrawing();
@@ -694,6 +717,10 @@ class Program
                 {
                     hillClimmer.Restart();
                 }
+            }
+            if (Raylib.IsKeyPressed(KeyboardKey.S)) //show numbers
+            {
+                drawNumbers = !drawNumbers;
             }
             else if (Raylib.IsKeyPressed(KeyboardKey.Up))
             {

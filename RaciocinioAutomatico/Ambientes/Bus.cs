@@ -16,7 +16,7 @@ namespace RaciocinioAutomatico.Ambientes
         public int numpessoas;
         public Dictionary<int, Pessoa> pessoas = new Dictionary<int, Pessoa>();
 
-        public Random r = new Random();
+        private Random r = new Random();
 
         public Bus(int filas, int numCadeirasLaterais)
         {
@@ -43,7 +43,7 @@ namespace RaciocinioAutomatico.Ambientes
             {
                 return double.MinValue; //pontuação minima
             }
-
+            /*
             int felicidadeGlobal = 0;
 
             //dividir as cadeiras
@@ -76,8 +76,15 @@ namespace RaciocinioAutomatico.Ambientes
                 naEsquerda = pessoas[(int)grupo[grupo.Length-2]];
                 pessoa = pessoas[(int)grupo[grupo.Length - 1]];
                 felicidadeGlobal += pessoa.AvaliarCompanhia(new List<Pessoa> { naEsquerda });
-            }
+            }*/
+            int felicidadeGlobal = 0;
 
+            for(int i = 0; i < estado.Length; i++)
+            {
+                Pessoa pessoa = pessoas[(int)estado[i]]; //capturar a pessoa a avaliar a felicidade
+                var pessoasVesinhas = PessoasVesinhas(i, estado);
+                felicidadeGlobal += pessoa.AvaliarCompanhia(pessoasVesinhas);
+            }
 
             return felicidadeGlobal;
         }
@@ -102,7 +109,7 @@ namespace RaciocinioAutomatico.Ambientes
             List<double[]> sucessores = new List<double[]>();
             for (int i = 0; i < estado.Length - 1; i++)
             {
-                for (int j = i + 1; j < estado.Length - 1; j++)
+                for (int j = i + 1; j < estado.Length; j++)
                 {
                     var novoEstado = (double[])estado.Clone();
                     //swap cidades
@@ -134,19 +141,28 @@ namespace RaciocinioAutomatico.Ambientes
 
             return novoEstado;
         }
+        public List<Pessoa> PessoasVesinhas(int cadeiraID, double[] estado)
+        {
+            var pessoasVesinhas = new List<Pessoa>();
+            var cadeiras = CadeirasVesinhas(cadeiraID); //captura os Ids das cadeiras vesinhas
+            foreach (var cadeira in cadeiras) //captura as pessoas nessas cadeiras
+            {
+                pessoasVesinhas.Add(pessoas[(int)estado[cadeira]]);
+            }
+            return pessoasVesinhas;
+        }
 
         public List<int> CadeirasVesinhas(int cadeiraID)
         {
             var cadeirasVesinhas = new List<int>();
             if (cadeiraID < numpessoas - cadeiraDeTras) //grupos normais
             {
-                var grupo = cadeiraID / cadeirasLaterais; //calcula o grupo da cadeira
                 var cadeiraGrupo = cadeiraID % cadeirasLaterais; //calcula a posição da cadeira no grupo
                 if (cadeiraGrupo > 0) //se não for a primeira cadeira do grupo
                 {
                     cadeirasVesinhas.Add(cadeiraID - 1); //adiciona a cadeira da esquerda
                 }
-                if (cadeiraGrupo < cadeirasLaterais) //se não for a ultima cadeira do grupo
+                if (cadeiraGrupo < cadeirasLaterais-1) //se não for a ultima cadeira do grupo
                 {
                     cadeirasVesinhas.Add(cadeiraID + 1); //adiciona a cadeira da direita
                 }
@@ -154,6 +170,14 @@ namespace RaciocinioAutomatico.Ambientes
             else //ultima fila
             {
                 var cadeiraGrupo = cadeiraID - (numpessoas - cadeiraDeTras); //calcula a posição da cadeira na ultima fila
+                if (cadeiraGrupo > 0) //se não for a primeira cadeira do grupo
+                {
+                    cadeirasVesinhas.Add(cadeiraID - 1); //adiciona a cadeira da esquerda
+                }
+                if (cadeiraGrupo < cadeiraDeTras-1) //se não for a ultima cadeira do grupo
+                {
+                    cadeirasVesinhas.Add(cadeiraID + 1); //adiciona a cadeira da direita
+                }
             }
 
             return cadeirasVesinhas;

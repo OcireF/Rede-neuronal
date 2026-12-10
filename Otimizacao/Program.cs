@@ -45,7 +45,7 @@ class Program
                 "(6) - Tabelas comparar resultados (100x100) (35 cidades) hillClimbler com reinício aleatório vs Simulated Annealing\n" +
 
                 "\nTextes Parte 3.3 (pograma)\n" +
-                "(7) - felicidade no Bus (4 filas, 3 cadeiras por lateral) hillClimbler com reinício aleatório\n" +
+                "(7) - felicidade no Bus (6 filas, 3 cadeiras por lateral) hillClimbler com reinício aleatório\n" +
                 "(8) - felicidade no bus Tabelas (5 filas, 4 cadeiras por lateral) hillClimbler com reinício aleatório vs Simulated Annealing\n" +
 
                 "\nBotões:\n" +
@@ -92,7 +92,7 @@ class Program
                     Bus(6, 3);
                     break;
                 case 8:
-                    TesteTabelasBus(6, 4, 20);
+                    TesteTabelasBus(5, 4, 20);
                     break;
             }
         }
@@ -255,8 +255,9 @@ class Program
     static void Bus(int numFilas, int numLateral)
     {
         Bus bus = new Bus(numFilas, numLateral);
-        HillClimbingReinicioAleatorio hillClimmer4 = new HillClimbingReinicioAleatorio(0, 20, new HillClimbing(bus), bus);
-        IAlgoritmoHill[] algoritmos = { hillClimmer4 };
+        HillClimbingReinicioAleatorio hillClimmer4 = new HillClimbingReinicioAleatorio(double.MaxValue, 20, new HillClimbing(bus), bus);
+        var anealing = new SimulatedAnnealing(bus, double.MaxValue, 80, 0.01, (t) => t * 0.9999);
+        IAlgoritmoHill[] algoritmos = { hillClimmer4, anealing };
 
         DrawBus(numFilas, numLateral, bus, algoritmos); //int numFilas, int numLateral, Bus bus, IAlgoritmoHill[] hillClimmers
     }
@@ -278,7 +279,7 @@ class Program
     {
         Bus bus = new Bus(numFilas, numLateral);
         String type = "felicidade"; //tipo do valor a maximizar
-        TesteAlgoritmo(new HillClimbingReinicioAleatorio(0, 20, new HillClimbing(bus), bus), numTestes, "hill Climmer Reinicio Aleatorio", type);
+        TesteAlgoritmo(new HillClimbingReinicioAleatorio(double.MaxValue, 20, new HillClimbing(bus), bus), numTestes, "hill Climmer Reinicio Aleatorio", type);
         TesteAlgoritmo(new SimulatedAnnealing(bus, double.MaxValue, 80, 0.01, (t) => t * 0.9999), numTestes, "Simulated Annealing", type);
 
         /*double[] notasHCRA = new double[numTestes];
@@ -613,8 +614,9 @@ class Program
 
     static void DrawBus(int numFilas, int numLateral, Bus bus, IAlgoritmoHill[] hillClimmers)
     {
-        (int x, int y) size = (numFilas + 3, numLateral * 2 + 3);
-        ResizeWindow(size);
+        (int x, int y) size = ((numFilas + 3) , numLateral * 2 + 3);
+        ResizeWindow((size.x * hillClimmers.Length, size.y));
+        var offsetX = (numFilas + 3);
 
         var pessoas = bus.pessoas;
 
@@ -644,69 +646,70 @@ class Program
 
             Raylib.BeginDrawing();
             Raylib.ClearBackground(Color.Black);
-
-            for (int x = 0; x < size.x; x++) //desenha mapa
+            for (int h = 0; h < hillClimmers.Length; h++)
             {
-                for (int y = 0; y < size.y; y++)
+                for (int x = 0; x < size.x; x++) //desenha mapa
                 {
-                    //draw tile
-                    Rectangle tile = new Rectangle(art[x][y].x * blockSize, art[x][y].y * blockSize, blockSize, blockSize);
-                    Rectangle destino = new Rectangle(x * blockSize * zoom, y * blockSize * zoom, blockSize * zoom, blockSize * zoom);
+                    for (int y = 0; y < size.y; y++)
+                    {
+                        //draw tile
+                        Rectangle tile = new Rectangle(art[x][y].x * blockSize, art[x][y].y * blockSize, blockSize, blockSize);
+                        Rectangle destino = new Rectangle((x + offsetX * h) * blockSize * zoom, y * blockSize * zoom, blockSize * zoom, blockSize * zoom);
 
-                    Raylib.DrawTexturePro(busTileset, tile, destino, Vector2.Zero, 0f, Color.White);
+                        Raylib.DrawTexturePro(busTileset, tile, destino, Vector2.Zero, 0f, Color.White);
+                    }
+                }
+                var estado = hillClimmers[h].GetEstado();
+                //draw pessoas
+                //foreach (int idPessoa in estado)
+                for (int i = 0; i < estado.Length; i++)
+                {
+                    int pessoaID = (int)estado[i];
+                    (int x, int y) pos = cadeiras[i];
+                    Pessoa pessoa = bus.pessoas[pessoaID]; //pegar a pessoa
+                    Rectangle pessoaSprite = new Rectangle(48, pessoa.sexo == "M" ? 0 : 16, blockSize, blockSize);
+                    Rectangle pessoaDestino = new Rectangle((pos.x + offsetX * h) * blockSize * zoom, pos.y * blockSize * zoom, blockSize * zoom, blockSize * zoom);
+                    Raylib.DrawTexturePro(npcs, pessoaSprite, pessoaDestino, Vector2.Zero, 0f, Color.White);
+
+                    /*
+                    //letra
+                    Rectangle letra = new Rectangle((pessoaID % 26) * blockSize, 0, blockSize / 2, blockSize / 2);//catura a letra
+                    Rectangle letraDestino = new Rectangle((pos.x * blockSize + 4) * zoom, (pos.y * blockSize + 4) * zoom, (blockSize / 2) * zoom, (blockSize / 2) * zoom);
+                    Raylib.DrawTexturePro(abc, letra, letraDestino, Vector2.Zero, 0f, Color.White);*/
+
+                    int felicidade = pessoa.AvaliarCompanhia(bus.PessoasVesinhas(i, estado)); //capturar a felicidade da pessoa
+                    int emote = 0; //ofset indicador 
+                    if (felicidade < -5) //sellect emote
+                        emote = 0;
+                    else if (felicidade < 0)
+                        emote = 1;
+                    else if (felicidade == 0)
+                        emote = 2;
+                    else if (felicidade < 5)
+                        emote = 3;
+                    else if (felicidade > 5)
+                        emote = 4;
+
+                    Rectangle emoteSprite = new Rectangle(emote * blockSize, 0, blockSize, blockSize);
+                    Rectangle emoteDestino = new Rectangle((pos.x + offsetX * h) * blockSize * zoom, pos.y * blockSize * zoom, blockSize * zoom, blockSize * zoom);
+                    Raylib.DrawTexturePro(emotes, emoteSprite, emoteDestino, Vector2.Zero, 0f, Color.White);
+
+                    if (drawNumbers)
+                    {
+                        //digit 1
+                        int digit1 = pessoaID / 10; //catura o digito das desenas
+                        Rectangle numberdigit1 = new Rectangle(digit1 * blockSize, 0, blockSize / 2, blockSize);
+                        Rectangle numberdigit1Destino = new Rectangle(((pos.x + offsetX * h) * blockSize + 0) * zoom, (pos.y * blockSize - 1) * zoom, (blockSize / 2) * zoom, blockSize * zoom);
+                        Raylib.DrawTexturePro(numbers, numberdigit1, numberdigit1Destino, Vector2.Zero, 0f, Color.White);
+
+                        //digit 2
+                        int digit2 = pessoaID - (digit1 * 10); //catura o 2 digito
+                        Rectangle numberdigit2 = new Rectangle(digit2 * blockSize, 0, blockSize / 2, blockSize);
+                        Rectangle numberdigit2Destino = new Rectangle(((pos.x + offsetX * h) * blockSize + 7) * zoom, (pos.y * blockSize - 1) * zoom, (blockSize / 2) * zoom, blockSize * zoom);
+                        Raylib.DrawTexturePro(numbers, numberdigit2, numberdigit2Destino, Vector2.Zero, 0f, Color.White);
+                    }
                 }
             }
-            var estado = hillClimmers[0].GetEstado();
-            //draw pessoas
-            //foreach (int idPessoa in estado)
-            for(int i =0; i < estado.Length; i++)
-            {
-                int pessoaID = (int)estado[i];
-                (int x, int y) pos = cadeiras[i];
-                Pessoa pessoa = bus.pessoas[pessoaID]; //pegar a pessoa
-                Rectangle pessoaSprite = new Rectangle(48, pessoa.sexo == "M" ? 0 : 16, blockSize, blockSize);
-                Rectangle pessoaDestino = new Rectangle(pos.x * blockSize * zoom, pos.y * blockSize * zoom, blockSize * zoom, blockSize * zoom);
-                Raylib.DrawTexturePro(npcs, pessoaSprite, pessoaDestino, Vector2.Zero, 0f, Color.White);
-
-                /*
-                //letra
-                Rectangle letra = new Rectangle((pessoaID % 26) * blockSize, 0, blockSize / 2, blockSize / 2);//catura a letra
-                Rectangle letraDestino = new Rectangle((pos.x * blockSize + 4) * zoom, (pos.y * blockSize + 4) * zoom, (blockSize / 2) * zoom, (blockSize / 2) * zoom);
-                Raylib.DrawTexturePro(abc, letra, letraDestino, Vector2.Zero, 0f, Color.White);*/
-
-                int felicidade = pessoa.felicidadeAtual;
-                int emote = 0; //ofset indicador 
-                if (felicidade < -5) //sellect emote
-                    emote = 0;
-                else if (felicidade < 0)
-                    emote = 1;
-                else if (felicidade == 0)
-                    emote = 2;
-                else if (felicidade < 5)
-                    emote = 3;
-                else if (felicidade > 5)
-                    emote = 4;
-
-                Rectangle emoteSprite = new Rectangle(emote * blockSize, 0, blockSize, blockSize);
-                Rectangle emoteDestino = new Rectangle(pos.x * blockSize * zoom, pos.y * blockSize * zoom, blockSize * zoom, blockSize * zoom);
-                Raylib.DrawTexturePro(emotes, emoteSprite, emoteDestino, Vector2.Zero, 0f, Color.White);
-
-                if (drawNumbers)
-                {
-                    //digit 1
-                    int digit1 = pessoaID / 10; //catura o digito das desenas
-                    Rectangle numberdigit1 = new Rectangle(digit1 * blockSize, 0, blockSize / 2, blockSize);
-                    Rectangle numberdigit1Destino = new Rectangle((pos.x * blockSize + 0) * zoom, (pos.y * blockSize - 1) * zoom, (blockSize / 2) * zoom, blockSize * zoom);
-                    Raylib.DrawTexturePro(numbers, numberdigit1, numberdigit1Destino, Vector2.Zero, 0f, Color.White);
-
-                    //digit 2
-                    int digit2 = pessoaID - (digit1 * 10); //catura o 2 digito
-                    Rectangle numberdigit2 = new Rectangle(digit2 * blockSize, 0, blockSize / 2, blockSize);
-                    Rectangle numberdigit2Destino = new Rectangle((pos.x * blockSize + 7) * zoom, (pos.y * blockSize - 1) * zoom, (blockSize / 2) * zoom, blockSize * zoom);
-                    Raylib.DrawTexturePro(numbers, numberdigit2, numberdigit2Destino, Vector2.Zero, 0f, Color.White);
-                }
-            }
-            
             Raylib.EndDrawing();
 
             //keys

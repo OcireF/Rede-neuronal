@@ -314,11 +314,13 @@ class Program
         double[] notas = new double[numTestes];
         int passostotais = 0;
 
+        Console.WriteLine("Testando " + nomeAlgorimo + " (" + numTestes + " testes)");
 
         Stopwatch sw = Stopwatch.StartNew();
 
         for (int i = 0; i < numTestes; i++)
         {
+            Console.Write(i + " ");
             int passosFeitos = agoritmo.FaserTudo(); //corre o passos todos
             passostotais += passosFeitos;
             notas[i] = agoritmo.GetValue();;//salva o valor maximo encontrados
@@ -326,6 +328,8 @@ class Program
         }
 
         sw.Stop();
+        Console.Write("\n"); //fim dos testes
+
         double timeMedio = (sw.ElapsedMilliseconds) / numTestes;
 
         double bestValue = notas.Max();
@@ -339,7 +343,6 @@ class Program
         int passosMedios = passostotais / numTestes;
 
         Console.WriteLine(
-            nomeAlgorimo + "\n" +
             " Melhor valor  = " + bestValue + " " + type + "\n" +
             " Valor medio = " + valorMedio + " " + type + "\n" +
             " Passos medios = " + passosMedios + "\n" +

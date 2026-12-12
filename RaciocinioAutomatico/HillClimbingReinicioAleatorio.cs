@@ -41,7 +41,7 @@ namespace RaciocinioAutomatico
 
             if (!hillClimber.IsCompleted()) //se o hillClimber ainda não finalisou ficamos no seu loop
             {
-                hillClimber.FaserPasso();               //fazer um passo no algoritmo
+                hillClimber.FaserPasso();   //fazer um passo no algoritmo
                 return;
             }
             else //hillClimber acabou agora verificação dos resultados

@@ -70,7 +70,7 @@ namespace RaciocinioAutomatico
                 return;
             }
         }
-        public int FaserTudo()
+        public int FaserTudo() 
         {
             while (!completed) //faz passos
             {

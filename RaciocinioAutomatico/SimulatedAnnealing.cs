@@ -101,7 +101,7 @@ namespace RaciocinioAutomatico
             {
                 return melhorEstado;
             }
-            else 
+            else        //caso nao retorna o estado atual
             {
                 return estadoAtual;
             }
@@ -109,11 +109,11 @@ namespace RaciocinioAutomatico
 
         public double GetValue()
         {
-            if (completed) //caso completou retorna o melhor estado encontrado
+            if (completed) //caso completou retorna o valor do melhor estado encontrado
             {
                 return valor_melhor_estado;
             }
-            else
+            else //caso não retorna o valor estado atual
             {
                 return valorEstadoAtual;
             }

@@ -13,7 +13,7 @@ namespace RaciocinioAutomatico.Interfaces
         public double[] GetEstado(); //get estado atual
         public double GetValue(); //get valor do estado
         public void Restart(); //restart algorimo
-        public void PrintResults();
-        public void SuprimirPrints();
+        public void PrintResults(); //print os resultados
+        public void SuprimirPrints(); //Suprimir as prints
     }
 }

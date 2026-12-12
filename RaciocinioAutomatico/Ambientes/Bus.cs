@@ -39,10 +39,6 @@ namespace RaciocinioAutomatico.Ambientes
 
         public double avaliar(double[] estado)
         {
-            if (estado == null) //estado null, não existe
-            {
-                return double.MinValue; //pontuação minima
-            }
             /*
             int felicidadeGlobal = 0;
 
@@ -77,13 +73,17 @@ namespace RaciocinioAutomatico.Ambientes
                 pessoa = pessoas[(int)grupo[grupo.Length - 1]];
                 felicidadeGlobal += pessoa.AvaliarCompanhia(new List<Pessoa> { naEsquerda });
             }*/
+            if (estado == null) //estado null, não existe
+            {
+                return double.MinValue; //pontuação minima
+            }
             int felicidadeGlobal = 0;
 
             for(int i = 0; i < estado.Length; i++)
             {
                 Pessoa pessoa = pessoas[(int)estado[i]]; //capturar a pessoa a avaliar a felicidade
-                var pessoasVesinhas = PessoasVesinhas(i, estado);
-                felicidadeGlobal += pessoa.AvaliarCompanhia(pessoasVesinhas);
+                var pessoasVesinhas = PessoasVesinhas(i, estado); //captura as pessoas vesinhas
+                felicidadeGlobal += pessoa.AvaliarCompanhia(pessoasVesinhas);//
             }
 
             return felicidadeGlobal;
@@ -112,7 +112,7 @@ namespace RaciocinioAutomatico.Ambientes
                 for (int j = i + 1; j < estado.Length; j++)
                 {
                     var novoEstado = (double[])estado.Clone();
-                    //swap cidades
+                    //swap pessoas
                     double temp = novoEstado[i];
                     novoEstado[i] = novoEstado[j];
                     novoEstado[j] = temp;
@@ -125,19 +125,19 @@ namespace RaciocinioAutomatico.Ambientes
 
         public double[] randomSucessor(double[] estado)
         {
-            int cidade1 = r.Next(0, numpessoas); //get randomCidade
-            int cidade2 = r.Next(0, numpessoas);
+            int cadeira1 = r.Next(0, numpessoas); //get random cadeira
+            int cadeira2 = r.Next(0, numpessoas);
 
-            if (cidade1 == cidade2) //se forem a mesma cidade dá +1 na cidade2
+            if (cadeira1 == cadeira2) //se forem a mesma dá +1
             {
-                cidade2 = (cidade2 + 1) % numpessoas;
+                cadeira2 = (cadeira2 + 1) % numpessoas;
             }
 
             var novoEstado = (double[])estado.Clone();
-            //swap cidades
-            double temp = novoEstado[cidade1];
-            novoEstado[cidade1] = novoEstado[cidade2];
-            novoEstado[cidade2] = temp;
+            //swap
+            double temp = novoEstado[cadeira1];
+            novoEstado[cadeira1] = novoEstado[cadeira2];
+            novoEstado[cadeira2] = temp;
 
             return novoEstado;
         }

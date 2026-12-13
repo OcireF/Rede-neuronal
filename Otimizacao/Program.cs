@@ -42,10 +42,10 @@ class Program
                 "\nTextes Parte 3.2\n" +
                 "(4) - zonas Planas ( 150x50 ) hillClimblers + Simulated Annealing\n" +
                 "(5) - Rota cidades ( 40x20 ) (15 cidades) hillClimbler com reinício aleatório (green) vs Simulated Annealing (orage)\n" +
-                "(6) - Tabelas comparar resultados (100x100) (35 cidades) hillClimbler com reinício aleatório vs Simulated Annealing\n" +
+                "(6) - Tabelas comparar resultados (100x100) (35 cidades) hillClimblers + Simulated Annealing\n" +
 
-                "\nTextes Parte 3.3 (pograma)\n" +
-                "(7) - felicidade no Bus (6 filas, 3 cadeiras por lateral) hillClimbler com reinício aleatório\n" +
+                "\nTextes Parte 3.3 (aplicação)\n" +
+                "(7) - felicidade no Bus (6 filas, 3 cadeiras por lateral) hillClimbler com reinício aleatório (left) vs Simulated Annealing (right)\n" +
                 "(8) - felicidade no bus Tabelas (5 filas, 4 cadeiras por lateral) hillClimbler com reinício aleatório vs Simulated Annealing\n" +
 
                 "\nBotões:\n" +
@@ -268,10 +268,10 @@ class Program
 
         Console.WriteLine();
         String type = "Km"; //tipo do valor a maximizar
-        TesteAlgoritmo(new HillClimbing(cidades), numTestes, "hill Climbing", type, true);
-        TesteAlgoritmo(new HillClimbingEstocastico(cidades), numTestes, "hill Climmer estocastico", type, true);
-        TesteAlgoritmo(new HillClimbingEstocasticoUnicoSucessor(cidades), numTestes, "hill Climmer estocastico com unico Sucessor", type, true);
-        TesteAlgoritmo(new HillClimbingReinicioAleatorio(0, 20, new HillClimbing(cidades), cidades), numTestes, "hill Climmer Reinicio Aleatorio", type, true);
+        TesteAlgoritmo(new HillClimbing(cidades), numTestes, "hillClimbing", type, true);
+        TesteAlgoritmo(new HillClimbingEstocastico(cidades), numTestes, "hillClimbing estocastico", type, true);
+        TesteAlgoritmo(new HillClimbingEstocasticoUnicoSucessor(cidades), numTestes, "hillClimbing estocastico com unico Sucessor", type, true);
+        TesteAlgoritmo(new HillClimbingReinicioAleatorio(0, 20, new HillClimbing(cidades), cidades), numTestes, "hillClimbing Reinicio Aleatorio", type, true);
         TesteAlgoritmo(new SimulatedAnnealing(cidades, 0, 80, 0.01, (t) => t * 0.9999), numTestes, "Simulated Annealing", type, true);
     }
 
@@ -279,7 +279,7 @@ class Program
     {
         Bus bus = new Bus(numFilas, numLateral);
         String type = "felicidade"; //tipo do valor a maximizar
-        TesteAlgoritmo(new HillClimbingReinicioAleatorio(double.MaxValue, 20, new HillClimbing(bus), bus), numTestes, "hill Climmer Reinicio Aleatorio", type);
+        TesteAlgoritmo(new HillClimbingReinicioAleatorio(double.MaxValue, 20, new HillClimbing(bus), bus), numTestes, "hillClimbing Reinicio Aleatorio", type);
         TesteAlgoritmo(new SimulatedAnnealing(bus, double.MaxValue, 80, 0.01, (t) => t * 0.9999), numTestes, "Simulated Annealing", type);
 
         /*double[] notasHCRA = new double[numTestes];
@@ -343,7 +343,7 @@ class Program
         int passosMedios = passostotais / numTestes;
 
         Console.WriteLine(
-            " Melhor valor  = " + bestValue + " " + type + "\n" +
+            " Melhor valor = " + bestValue + " " + type + "\n" +
             " Valor medio = " + valorMedio + " " + type + "\n" +
             " Passos medios = " + passosMedios + "\n" +
             " Tempo Medio = " + timeMedio + " ms\n"

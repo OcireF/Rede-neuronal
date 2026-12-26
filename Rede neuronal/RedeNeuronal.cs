@@ -181,7 +181,7 @@ namespace Rede_neuronal
                 entrada = saida; //propaga a saida da camada atual para a entrada da proxima camada
             }
 
-            return saida;
+            return (double[]) saida.Clone();
         }
 
         //Codigo para correr a rede multiplas veses e calcular todas as suas saidas

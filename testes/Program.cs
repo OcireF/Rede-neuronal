@@ -169,6 +169,18 @@ class Program
         Console.WriteLine("Entrada x0=" + input[0] + " e x1=" + input[1] + " resultado=" + rede.calcRedeNeuronal(input)[0]);
         input[1] = 1;
         Console.WriteLine("Entrada x0=" + input[0] + " e x1=" + input[1] + " resultado=" + rede.calcRedeNeuronal(input)[0]);
+
+        double[][] input2 = { 
+            new double[] { 0, 0 }, 
+            new double[] { 0, 1 },
+            new double[] { 1, 0 },
+            new double[] { 1, 1 }};
+        var output = rede.Prever(input2);
+        Console.WriteLine("XOR com valores predefinidos: Prever");
+        for (int i = 0; i < 4; i++)
+        {
+            Console.WriteLine("Entrada x0=" + input2[i][0] + " e x1=" + input2[i][1] + " resultado=" + output[i][0]);
+        }
     }
 
     public static void TesteRedeNeuronalRandomValues()

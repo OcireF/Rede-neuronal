@@ -16,7 +16,7 @@ namespace Rede_neuronal
         //criar a camada com pesos e pendores aleatorios
         public CamadaDensa(int dimensaoEntrada, int dimensaoSaida, IFuncoaAtivacao ativador) {
             saidas = new double[dimensaoSaida]; //inicializa a variavel que guarda todas as saidas da camada
-            neuronios = new Neuronio[dimensaoSaida]; // inicia a varia que guarda todos os neuronios
+            neuronios = new Neuronio[dimensaoSaida]; // inicia a variavel que guarda todos os neuronios
             for (int neuro = 0; neuro < dimensaoSaida; neuro++)
             {
                 neuronios[neuro] = new Neuronio(dimensaoEntrada, ativador);

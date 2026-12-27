@@ -9,7 +9,7 @@ class Program
     static string trainingErrorsFileName = "erro"; //ficheiro padrão
     //Variaveis dos treinos:
     static double taxaAprendizagem = 0.02; //velocidade do treino
-    static double fatorMomento = 0.05; // fartor de movimento
+    static double fatorMomento = 0.5; // fartor de movimento
     static int epocas = 1000; // Epocas para treinar
     static double erroMaximo = 0.02; //2%
     static Random r = new Random(); //gera um randomizer que podemos chamar para os testes

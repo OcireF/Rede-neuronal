@@ -62,7 +62,7 @@ namespace Rede_neuronal
         {
             double produtoEscalar = ProdutoEscalar(entradas); // (x * w)
             double h = produtoEscalar + pendore;            // h = (x * w) + b
-            saida = ativador.FucaoAtivar(h);                //corre a funcao ativadora para ter o "y"
+            saida = ativador.FuncaoAtivar(h);                //corre a funcao ativadora para ter o "y"
             derivada = ativador.Derivada(h);                //corre a funcao derivada para ter o (y')
             return saida;
         }

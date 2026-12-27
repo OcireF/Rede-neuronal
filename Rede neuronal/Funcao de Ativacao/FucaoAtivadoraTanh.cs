@@ -10,7 +10,7 @@ namespace Rede_neuronal
     public class FucaoAtivadoraTanh : IFuncoaAtivacao
     {
         public FucaoAtivadoraTanh() { }
-        public double FucaoAtivar(double entrada)
+        public double FuncaoAtivar(double entrada)
         {
             return Math.Tanh(entrada); //tanh(x)
         }

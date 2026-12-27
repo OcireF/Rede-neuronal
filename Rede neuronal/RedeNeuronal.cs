@@ -137,8 +137,6 @@ namespace Rede_neuronal
 
             var erroMedio = erro / dimensaoVetorPerda; // erroMedio = erro/K
 
-            
-
             return erroMedio;
         }
 

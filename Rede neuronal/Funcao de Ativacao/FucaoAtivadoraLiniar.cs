@@ -10,7 +10,7 @@ namespace Rede_neuronal
     public class FucaoAtivadoraLiniar:IFuncoaAtivacao
     {
         public FucaoAtivadoraLiniar() { }
-        public double FucaoAtivar(double entrada)
+        public double FuncaoAtivar(double entrada)
         {
             return entrada;
         }

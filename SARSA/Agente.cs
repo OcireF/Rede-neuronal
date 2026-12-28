@@ -51,7 +51,7 @@ namespace SARSA
                 return estado; //estado incial
             }
             (estado, acao) = algoritmo.FazerPasso(estado, acao, AgenteID); //passo feito de acordo com o algorimo, assim este agente pode funcionar para varios tipos
-
+            passo++; //was missing
             return estado; //o novo estado depois do passo
         }
         public double[] GetCurretEstado()

@@ -198,14 +198,16 @@ namespace Rede_neuronal
         {
             var pesos = new double[camadas.Length - 1][][];
             for (int i = 0; i + 1 < camadas.Length ; i++) //+ 1 porque a camada 1 não tem pesos 
-                pesos[i] = camadas[i+1].GetPesos();
+                pesos[i] = camadas[i+1].GetPesos()
+                    .Select(p => (double[])p.Clone()) //copia os pesos de cada neurónio
+                    .ToArray();
             return pesos;
         }
         public Double[][] GetPendores()
         {
             var pendores = new double[camadas.Length - 1][];
             for (int i = 0; i + 1 < camadas.Length; i++) //+ 1 porque a camada 1 não tem pesos 
-                pendores[i] = camadas[i + 1].GetPendores();
+                pendores[i] = (double[]) camadas[i + 1].GetPendores().Clone();
             return pendores;
         }
 

@@ -446,7 +446,7 @@ class Program
 
     public static void TreinoXorMaior()
     {
-        int[] forma = { 2, 5, 1 };
+        int[] forma = { 2, 3, 1 };
         /*double taxaAprendizagem = 0.01;
         int epocas = 10000;
         double erroMaximo = 0.005;*/
@@ -500,7 +500,7 @@ class Program
         }
 
         var foiUmSuceso = false;
-        while (!foiUmSuceso) //treina até for um sucesso
+        //while (!foiUmSuceso) //treina até for um sucesso
         {
             Console.WriteLine("Treino do Big Xor com beta");
             foiUmSuceso = redeBeta.Treinar(entradasDeTreino, SaidasEsperada, epocas, erroMaximo, taxaAprendizagem, fatorMomento);
@@ -508,7 +508,7 @@ class Program
         }
 
         foiUmSuceso = false;
-        while (!foiUmSuceso) //treina até for um sucesso
+        //while (!foiUmSuceso) //treina até for um sucesso
         {
             Console.WriteLine("Treino do Big Xor com beta = 0");
             foiUmSuceso = redeNoBeta.Treinar(entradasDeTreino, SaidasEsperada, epocas, erroMaximo, taxaAprendizagem, 0);

@@ -126,9 +126,17 @@ namespace RaciocinioAutomatico.Ambients
         public void NewCitys()
         {
             cidades.Clear();
-            for (int i = 0; i < numCidades; i++) //novas cidades
+            var usadas = new HashSet<(int x, int y)>();
+
+            for (int i = 0; i < numCidades; i++)
             {
-                cidades.Add(i, (r.Next(0, size.x), r.Next(0, size.y)));
+                (int x, int y) cidade = (r.Next(0, size.x), r.Next(0, size.y));
+                if (usadas.Contains(cidade))
+                {
+                    cidade = EncontrarCidadeValida(usadas, cidade);
+                }
+                usadas.Add(cidade);
+                cidades.Add(i, cidade);
             }
         }
 

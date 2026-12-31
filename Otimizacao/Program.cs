@@ -682,7 +682,7 @@ class Program
 
                     int felicidade = pessoa.AvaliarCompanhia(bus.PessoasVesinhas(i, estado)); //capturar a felicidade da pessoa
                     int emote = 0; //ofset indicador 
-                    if (felicidade < -5) //sellect emote
+                    if (felicidade <= -5) //sellect emote
                         emote = 0;
                     else if (felicidade < 0)
                         emote = 1;
@@ -690,7 +690,7 @@ class Program
                         emote = 2;
                     else if (felicidade < 5)
                         emote = 3;
-                    else if (felicidade > 5)
+                    else if (felicidade >= 5)
                         emote = 4;
 
                     Rectangle emoteSprite = new Rectangle(emote * blockSize, 0, blockSize, blockSize);
